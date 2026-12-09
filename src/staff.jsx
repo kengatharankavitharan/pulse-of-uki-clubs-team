@@ -1,5 +1,7 @@
 import React, {useEffect, useState} from 'react'
 import {FileSpreadsheet, KeyRound, LogOut} from 'lucide-react'
+import Orators from './Orators'
+import WebIntro from './WebIntro'
 import {ClubSheet} from './ClubSheet'
 import {db, clubs} from './data'
 
@@ -105,7 +107,7 @@ export default function Staff({user, ...props}) {
   return user ? <Dashboard key={user.id} user={user} {...props}/> : <SignIn/>
 }
 
-function Dashboard({user, acts, reload}) {
+function Dashboard({user, acts, rows, reload}) {
   const [access, setAccess] = useState(null)
   const [clubId, setClub] = useState('')
   const [activityId, setActivity] = useState('')
@@ -140,7 +142,11 @@ function Dashboard({user, acts, reload}) {
   const club = allowed.find(([id])=>id===clubId) || allowed[0]
   const activities = acts.filter(row=>row.club===club?.[0])
   const activity = activities.find(row=>row.id===activityId) || activities[0]
-  const existingFeed = club?.[0] === 'tech' && ['Tech Talk','Web Intro'].includes(activity?.name)
+  const orators = club?.[0]==='orators'
+  const oratorsActivity = activities.find(row=>row.name==='Orators')
+  const oratorsSessions = rows.filter(row=>oratorsActivity && row.activity===oratorsActivity.id)
+  const webIntro = club?.[0] === 'tech' && activity?.name==='Web Intro'
+  const existingFeed = club?.[0] === 'tech' && activity?.name==='Tech Talk'
   async function ensureActivity() {
     if (activity) return activity
     const base = {name:club[1], club:club[0]}
@@ -155,17 +161,17 @@ function Dashboard({user, acts, reload}) {
     {message && <p className="notice" role="status">{message}</p>}
     {access && !club && <p>Ask Student Council to grant your club access.</p>}
     {club && <>
+      <div className="staffClubPicker">
+        {allowed.map(([id,name])=><button key={id} aria-pressed={club[0]===id} onClick={()=>{setClub(id);setActivity('');setTab('sheet')}}>{name}</button>)}
+      </div>
       <div className="staffActions">
-        <button aria-pressed={tab==='sheet'} onClick={()=>setTab('sheet')}><FileSpreadsheet size={18}/> Connect Google Sheet</button>
+        <button aria-pressed={tab==='sheet'} onClick={()=>setTab('sheet')}><FileSpreadsheet size={18}/> {orators ? 'Orators sessions' : webIntro ? 'Web Intro sessions' : 'Connect Google Sheet'}</button>
         {access.council && <button aria-pressed={tab==='access'} onClick={()=>setTab('access')}><KeyRound size={18}/> Club Presidents</button>}
       </div>
-      {tab==='sheet' && <div className="staffClubPicker">
-        {allowed.map(([id,name])=><button key={id} aria-pressed={club[0]===id} onClick={()=>{setClub(id);setActivity('');setTab('sheet')}}>{name}</button>)}
-      </div>}
-      {tab!=='access' && activities.length>1 && <label className="sessionPicker">Activity<select value={activity.id} onChange={event=>setActivity(event.target.value)}>
+      {tab!=='access' && !orators && activities.length>1 && <label className="sessionPicker">Activity<select value={activity.id} onChange={event=>setActivity(event.target.value)}>
         {activities.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}
       </select></label>}
-      {tab==='sheet' && (existingFeed ? <section className="panel"><h2>Google Sheet connected</h2><p>{activity.name} updates automatically from its existing schedule.</p></section>
+      {tab==='sheet' && (orators ? <Orators sessions={oratorsSessions} {...{run,reload,busy}}/> : webIntro ? <WebIntro activity={activity} sessions={rows.filter(row=>row.activity===activity.id)} {...{run,reload,busy}}/> : existingFeed ? <section className="panel"><h2>Google Sheet connected</h2><p>{activity.name} updates automatically from its existing schedule.</p></section>
         : <ClubSheet key={activity?.id||club[0]} activity={activity||{name:club[1]}} {...{ensureActivity,run,reload,busy}}/>)}
       {tab==='access' && access.council && <Access {...access} {...{run,refresh,busy}}/>}
     </>}
