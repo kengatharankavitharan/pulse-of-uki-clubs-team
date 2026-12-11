@@ -10,22 +10,25 @@
 .oratorViews{margin-bottom:16px}.oratorRowActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.oratorRowActions button{display:inline-flex;align-items:center;gap:5px}.oratorRowActions button:last-child{color:#9c3030}.oratorReport h3{margin-top:14px}.oratorReport dt{font-size:14px;color:#56675e}.oratorReport dd{margin:0 0 12px}
 
 
-/* Keep the monitor trace behind the schedule and start each loop at the same baseline. */
+/* Keep the trace fully visible as the highlight travels along it. */
 .signalArt { pointer-events: none; }
-.pulseSignalTrack {
-  transform-box: view-box;
-  animation: pulse-monitor 3.6s linear infinite;
+.pulseSignalSweep {
+  stroke: #e5ffbc;
+  stroke-dasharray: 18 120;
+  stroke-dashoffset: 19;
+  filter: drop-shadow(0 0 5px #b7f579cc);
+  animation: pulse-sweep 6s linear infinite;
 }
-.pulseSignalLead { filter: drop-shadow(0 0 3px #b7f579a6); }
 .pulseLogo { flex: none; }
 .pulseLogoWave {
   transform-box: view-box;
   transform-origin: center;
-  animation: pulse-logo 1.6s ease-in-out infinite;
+  animation: pulse-logo 2s ease-in-out infinite;
 }
 
-@keyframes pulse-monitor {
-  to { transform: translateX(-100%); }
+@keyframes pulse-sweep {
+  0% { stroke-dashoffset: 19; }
+  88%, 100% { stroke-dashoffset: -101; }
 }
 
 @keyframes pulse-logo {
@@ -35,9 +38,10 @@
 }
 
 @media (max-width: 760px) {
-  .signalArt { inset-inline: 48% -12%; opacity: .42; }
+  .signalArt { inset-inline: 48% 0; opacity: .42; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulseSignalTrack, .pulseLogoWave { animation: none; }
+  .pulseLogoWave { animation: none; }
+  .pulseSignalSweep { display: none; }
 }
