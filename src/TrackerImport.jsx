@@ -2,6 +2,24 @@ import React, {useState} from 'react'
 import {readTracker} from './orator-import.mjs'
 import {db, today, hour} from './data'
 
+async function withDeadline(action) {
+  const controller = new AbortController()
+  let timer
+  try {
+    return await Promise.race([
+      action(controller.signal),
+      new Promise((_,reject)=>{
+        timer=setTimeout(()=>{
+          reject(Error('Request timed out. Check Sessions and Session Reports before retrying.'))
+          controller.abort()
+        },30000)
+      })
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export default function TrackerImport({usedNumbers,sessions,busy,run,refresh,reload}) {
   const [rows,setRows] = useState([])
   const [selected,setSelected] = useState([])
@@ -9,7 +27,10 @@ export default function TrackerImport({usedNumbers,sessions,busy,run,refresh,rel
   const [link,setLink] = useState('')
   const [message,setMessage] = useState('')
 
+  const [confirmation,confirm] = useState(null)
+  const [uncertain,setUncertain] = useState(false)
   function scan(file) {
+    confirm(null)
     setRows([])
     setSelected([])
     setMessage('')
@@ -43,39 +64,52 @@ export default function TrackerImport({usedNumbers,sessions,busy,run,refresh,rel
   }
 
   const pending = rows.filter(r=>!reason(r) && selected.includes(r.number))
+  const selectionKey = pending.map(r=>r.number).join(',')
   function publish() {
-    if (!pending.length || !window.confirm('Publish '+pending.length+' sessions with student names and roles to the shared calendar?')) return
+    if (busy || uncertain || !pending.length || confirmation!==selectionKey) return
+    confirm(null)
     run(async()=>{
       let count = 0
+      let failure = ""
       try {
         for (const row of pending) {
-          const {error} = await db.rpc('save_orator_session',{
+          setMessage('Saving '+row.sheet+' · '+(count+1)+' of '+pending.length)
+          const {error} = await withDeadline(signal=>db.rpc('save_orator_session',{
             session_id:null, number:row.number, theme_text:row.theme, word_text:row.word,
             session_day:row.day, start_time:row.start, end_time:null, session_venue:'',
             role_rows:row.roles, session_status:'scheduled'
-          })
-          if (error) throw Error(row.sheet+' · '+error.message)
+          }).abortSignal(signal))
+          if (error) throw Error(error.message)
           count++
           setSaved(old=>[...old,row.number])
         }
-      } finally {
-        setMessage(count+' of '+pending.length+' selected sessions published.')
-        await Promise.all([reload(),refresh()])
+      } catch (error) {
+        failure = pending[count].sheet+' · '+error.message
+        setUncertain(true)
       }
+      const summary = count+' of '+pending.length+' selected sessions confirmed saved.'
+      setMessage(summary+' '+failure+' Refreshing calendar…')
+      try {
+        await withDeadline(()=>Promise.all([reload(),refresh()]))
+      } catch (error) {
+        failure += ' Calendar refresh failed. '+error.message
+        setUncertain(true)
+      }
+      setMessage(summary+' '+failure)
     })
   }
 
   return <div className="form trackerImport">
     <h3>Import Orators Club Tracker</h3>
     <p>Download the tracker from Google Sheets using File → Download → Microsoft Excel (.xlsx). The file stays in this browser. Only selected sessions are published.</p>
-    <label>Tracker file<input type="file" accept=".xlsx" disabled={busy} onChange={e=>{
+    <label>Tracker file<input type="file" accept=".xlsx" disabled={busy || uncertain} onChange={e=>{
       const file=e.target.files[0]
       e.target.value=''
       if (file) scan(file)
     }}/></label>
     <details><summary>Or use an existing public Google Sheet link</summary>
-      <label>Google Sheet link<input type="url" value={link} disabled={busy} onChange={e=>{setLink(e.target.value);setRows([])}}/></label>
-      <button disabled={busy || !link.trim()} onClick={()=>scan()}>Scan all tabs</button>
+      <label>Google Sheet link<input type="url" value={link} disabled={busy || uncertain} onChange={e=>{setLink(e.target.value);setRows([])}}/></label>
+      <button disabled={busy || uncertain || !link.trim()} onClick={()=>scan()}>Scan all tabs</button>
     </details>
     {busy && <p role="status">Working…</p>}
     {!!rows.length && <>
@@ -100,7 +134,15 @@ export default function TrackerImport({usedNumbers,sessions,busy,run,refresh,rel
           </div>
         </div>
       })}
-      <button className="primary" disabled={!pending.length || busy} onClick={publish}>Publish selected ({pending.length})</button>
+      {uncertain ? <p role="alert">Refresh the page and check Sessions and Session Reports before importing again.</p>
+        : confirmation===selectionKey && pending.length ? <div role="group" aria-label="Confirm publication">
+          <p>Publish {pending.length} selected sessions with student names and planned roles to the shared calendar?</p>
+          <div className="toolbar">
+            <button type="button" className="primary" disabled={busy} onClick={publish}>Confirm publish</button>
+            <button type="button" disabled={busy} onClick={()=>confirm(null)}>Cancel</button>
+          </div>
+        </div>
+        : <button type="button" className="primary" disabled={!pending.length || busy} onClick={()=>confirm(selectionKey)}>Publish selected ({pending.length})</button>}
       <p role="status">{message}</p>
     </>}
   </div>
