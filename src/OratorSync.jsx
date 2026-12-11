@@ -1,3 +1,4 @@
+import manifest from './orator-manifest.json?raw'
 import React,{useState,useEffect} from 'react'
 import {db} from './data'
 import parser from './orator-import.mjs?raw'
@@ -82,7 +83,9 @@ export default function OratorSync({reload,refresh}) {
       <ol>
         <li>Open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noreferrer">a new private Google Apps Script project</a> using an account that can read the tracker.</li>
         <li>Replace the sample code, paste and save. Keep this project private.</li>
-        <li>Choose <strong>installOrators</strong>, click Run and review the Google permissions. The first run publishes the schedule.</li>
+        <li>Open Project Settings and enable “Show appsscript.json manifest file in editor”. Go back to Editor and open appsscript.json.</li>
+        <li><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(manifest);setMessage('Manifest copied. Paste into appsscript.json and save.')}catch{setMessage('Open this page in Chrome on localhost or HTTPS.')}}}>Copy read-only manifest</button> Replace the contents of appsscript.json with this manifest and save. Return to Code.gs.</li>
+        <li>Choose <strong>installOrators</strong>, click Run and review the Google permissions. Expect read-only Sheets access, external connections and background execution. Cancel if it asks to edit or delete spreadsheets. The first run publishes the schedule.</li>
         <li>Check the last sync time above. If setup fails, check Apps Script → Executions.</li>
       </ol>
     </section>}
