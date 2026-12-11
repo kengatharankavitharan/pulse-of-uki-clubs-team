@@ -1,3 +1,4 @@
+import OratorSync from './OratorSync'
 import React, {useState} from 'react'
 import {readTracker} from './orator-import.mjs'
 import {db, today, hour} from './data'
@@ -21,6 +22,7 @@ async function withDeadline(action) {
 }
 
 export default function TrackerImport({usedNumbers,sessions,busy,run,refresh,reload}) {
+  const [automatic,setAutomatic]=useState(false)
   const [rows,setRows] = useState([])
   const [selected,setSelected] = useState([])
   const [saved,setSaved] = useState([])
@@ -100,6 +102,11 @@ export default function TrackerImport({usedNumbers,sessions,busy,run,refresh,rel
   }
 
   return <div className="form trackerImport">
+    <div className="staffActions">
+      <button type="button" disabled={busy} aria-pressed={!automatic} onClick={()=>setAutomatic(false)}>One-time import</button>
+      <button type="button" disabled={busy} aria-pressed={automatic} onClick={()=>{confirm(null);setSelected([]);setRows([]);setMessage('');setAutomatic(true)}}>Auto-sync</button>
+    </div>
+    {automatic ? <OratorSync {...{reload,refresh}}/> : <>
     <h3>Import Orators Club Tracker</h3>
     <p>Download the tracker from Google Sheets using File → Download → Microsoft Excel (.xlsx). The file stays in this browser. Only selected sessions are published.</p>
     <label>Tracker file<input type="file" accept=".xlsx" disabled={busy || uncertain} onChange={e=>{
@@ -144,6 +151,7 @@ export default function TrackerImport({usedNumbers,sessions,busy,run,refresh,rel
         </div>
         : <button type="button" className="primary" disabled={!pending.length || busy} onClick={()=>confirm(selectionKey)}>Publish selected ({pending.length})</button>}
       <p role="status">{message}</p>
+    </>}
     </>}
   </div>
 }
