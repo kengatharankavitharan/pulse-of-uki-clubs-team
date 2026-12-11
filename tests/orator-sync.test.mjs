@@ -21,7 +21,14 @@ function simulate(broken=false) {
   const context={
     config:{sheet:'test',secret:'fake',key:'fake',endpoint:'mock'},
     LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{released=true}})},
-    SpreadsheetApp:{openById:()=>({getSheets:()=>tabs})},
+    Sheets:{Spreadsheets:{
+      get:()=>({sheets:tabs.map(t=>({properties:{title:t.getName()}}))}),
+      Values:{batchGet:(_,opts)=>({valueRanges:opts.ranges.map(r=>{
+        const [name,range]=r.split('!')
+        const tab=tabs.find(t=>t.getName()===name.slice(1,-1))
+        return {values:tab.getRange(range).getDisplayValues()}
+      })})}
+    }},
     UrlFetchApp:{fetch:(_,request)=>{
       sent=JSON.parse(request.payload)
       return {getResponseCode:()=>200,getContentText:()=>'25'}
@@ -45,4 +52,12 @@ test('25 tabs use only schedule fields and install a five minute trigger',()=>{
 })
 test('a bad date stops the batch before transmission',()=>{
   assert.throws(()=>simulate(true),/session date/)
+})
+
+test('manifest limits spreadsheet access to reading',()=>{
+  const manifest=JSON.parse(source('orator-manifest.json'))
+  assert.deepEqual(manifest.oauthScopes.map(s=>s.split('/').pop()).sort(),
+    ['script.external_request','script.scriptapp','spreadsheets.readonly'])
+  assert.equal(manifest.dependencies.enabledAdvancedServices[0].userSymbol,'Sheets')
+  assert.ok(!program.includes('SpreadsheetApp.'))
 })
