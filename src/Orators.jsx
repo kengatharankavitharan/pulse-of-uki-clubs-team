@@ -1,3 +1,4 @@
+import TrackerImport from './TrackerImport'
 import React, {useEffect, useState} from 'react'
 import {CalendarPlus, Plus, Trash2} from 'lucide-react'
 import {db, dateLabel, hour, today} from './data'
@@ -115,10 +116,12 @@ export default function Orators({sessions, run, reload, busy}) {
     {!edit && <div className="staffActions oratorViews" aria-label="Orators session views">
       <button aria-pressed={view==='sessions'} onClick={()=>{setView('sessions');setReportId(null)}}>Sessions</button>
       <button aria-pressed={view==='reports'} onClick={()=>setView('reports')}>Session Reports</button>
+      <button disabled={busy} aria-pressed={view==='import'} onClick={()=>{setView('import');setReportId(null)}}>Import tracker</button>
     </div>}
     {!edit && view==='reports' && report && <OratorReport session={report}
       detail={details.find(row=>row.session===report.id)} onBack={()=>setReportId(null)}/>}
-    {!edit && !report && (visible.length ? <ul className="accessList">
+    {!edit && view==='import' && <TrackerImport {...{usedNumbers,sessions,busy,run,refresh,reload}}/>}
+    {!edit && view!=='import' && !report && (visible.length ? <ul className="accessList">
       {visible.map(session=><li key={session.id}>
         <div><strong>{session.title}</strong><small>{dateLabel(session.day,{day:'numeric',month:'short',year:'numeric'})} · {hour(session.start)}{session.status==='cancelled'?' · Cancelled':''}</small></div>
         <div className="oratorRowActions">
