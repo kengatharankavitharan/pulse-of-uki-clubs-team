@@ -17,5 +17,7 @@ Deploy `supabase/functions/provision-club-staff` as the `provision-club-staff` E
 
 Student Council can select a club in Manage > Club Presidents, then assign an existing account or create a president login. A president connects a student-viewable schedule tab from Manage > Connect Google Sheet. Scan the tab, confirm the date and time columns or defaults, and connect it to the calendar. The public website refreshes connected schedules automatically.
 
+Orators and Web Intro schedules are managed in the website. Apply the numbered SQL migrations after the base schema for Orators session roles and public calendar details.
+
 ## Vercel
 Import the project folder into Vercel as a Vite project. Build command npm run build, output dist. Configure the two VITE_ environment variables before building. Add the production origin to Supabase Auth site settings. Share the production URL with students. Hash routes support direct links and page refreshes without extra server rewrites.

@@ -4,15 +4,15 @@ import {LayoutGrid,CalendarDays,Layers3,LockKeyhole,Menu,X,MapPin,Clock3,CodeXml
 import {db,today,shift,dateLabel,hour,clubs,demoActs,demoSessions} from './data'
 import {useClubSchedules} from './ClubSheet'
 import Staff from './staff'
+import {PublicOratorRoles} from './Orators'
 import {sessionEnd} from './visibility.mjs'
-import {monthlyTabs,sheetUrl,readWeb} from './web-feed.mjs'
 import {source,readSchedule} from './talk-feed.mjs'
 import './style.css'
 const icons=[CodeXml,Mic,Clapperboard,Leaf]
 function Mark({club}){let i=clubs.findIndex(c=>c[0]===club),Icon=icons[i]||Layers3;return <span className={'mark '+club}><Icon size={21}/></span>}
 function useRoute(){let [r,set]=useState(location.hash.slice(1)||'/');useEffect(()=>{let f=()=>set(location.hash.slice(1)||'/');window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f)},[]);return r}
 function App(){let route=useRoute(),[path,query='']=route.split('?'),[,page='',id]=path.split('/'),params=new URLSearchParams(query),[acts,A]=useState(db?[]:demoActs),[rows,R]=useState(db?[]:demoSessions),[user,U]=useState(null),[loading,L]=useState(!!db),[err,E]=useState(''),[menu,M]=useState(false)
-async function reload(){if(!db)return;let [a,s]=await Promise.all([db.from('activities').select('*').order('name'),db.from('sessions').select('*').order('day').order('start')]);if(a.error||s.error){E((a.error||s.error).message)}else{const removedActivity='869fc63e-095e-423a-8d4e-cbd91b753572';A(a.data.filter(item=>item.id!==removedActivity));R(s.data.filter(item=>item.activity!==removedActivity));E('')}L(false)}
+async function reload(){if(!db)return;let [a,s]=await Promise.all([db.from('activities').select('*').order('name'),db.from('sessions').select('*').order('day').order('start')]);if(a.error||s.error){E((a.error||s.error).message)}else{const removedActivity='869fc63e-095e-423a-8d4e-cbd91b753572';A(a.data.filter(item=>item.id!==removedActivity && (item.id!=='0e94c04f-e17f-493b-afca-19cc14a843bd'||s.data.some(session=>session.activity===item.id))));R(s.data.filter(item=>item.activity!==removedActivity));E('')}L(false)}
 useEffect(()=>{if(!db)return;let {data}=db.auth.onAuthStateChange((_,s)=>U(s?.user||null));return()=>data.subscription.unsubscribe()},[])
 useEffect(()=>{reload()},[user]);useEffect(()=>{M(false);window.scrollTo(0,0)},[path])
 const [talkFeed,setTalkFeed]=useState([]), [feedError,setFeedError]=useState(false)
@@ -35,37 +35,9 @@ useEffect(()=>{
   document.addEventListener('visibilitychange',refresh)
   return()=>{stopped=true;controller.abort();clearInterval(timer);document.removeEventListener('visibilitychange',refresh)}
 },[])
-const [webTabs,setWebTabs]=useState({}),[webError,setWebError]=useState(false)
-useEffect(()=>{
-  if(!db)return
-  const controller=new AbortController()
-  let pending=false
-  async function refresh(){
-    if(pending||document.hidden)return
-    pending=true
-    const results=await Promise.allSettled(monthlyTabs.map(async gid=>{
-      const response=await fetch(sheetUrl(gid),{credentials:'omit',cache:'no-store',signal:controller.signal})
-      if(!response.ok)throw Error('Monthly schedule unavailable')
-      return [gid,readWeb(await response.text())]
-    }))
-    pending=false
-    if(controller.signal.aborted)return
-    setWebTabs(previous=>({...previous,...Object.fromEntries(results.filter(r=>r.status==='fulfilled').map(r=>r.value))}))
-    setWebError(results.some(r=>r.status==='rejected'))
-  }
-  refresh()
-  const timer=setInterval(refresh,60000)
-  document.addEventListener('visibilitychange',refresh)
-  return()=>{controller.abort();clearInterval(timer);document.removeEventListener('visibilitychange',refresh)}
-},[])
 const talk=acts.find(a=>a.club==='tech'&&a.name==='Tech Talk')
 const linked=talk?talkFeed.map(s=>({...s,activity:talk.id})):[]
-const web=acts.find(a=>a.club==='tech'&&a.name==='Web Intro')
-if(web){
-  const unique=new Map(Object.values(webTabs).flat().map(s=>[s.external_id,s]))
-  for(const session of unique.values())linked.push({...session,activity:web.id})
-}
-const [clubFeed,clubFeedError]=useClubSchedules(acts)
+const [clubFeed,clubFeedError]=useClubSchedules(acts.filter(a=>!(a.club==='tech'&&a.name==='Web Intro')))
 linked.push(...clubFeed)
 const keys=new Set(linked.map(s=>s.activity+'|'+s.external_id))
 const combined=[...rows.filter(s=>!keys.has(s.activity+'|'+s.external_id)),...linked]
@@ -91,6 +63,6 @@ function calendar(){let filtered=active.filter(s=>(!cc||clubOf(s)===cc)&&(!aa||s
 let weekStart=shift(today(),-((new Date(today()+'T12:00Z').getUTCDay()+6)%7)),weekEnd=shift(weekStart,6)
 function home(){return <><div className="intro"><div><div className="eyebrow">UKI KILINOCHCHI</div><h1>Club's schedule</h1></div><span className="datestamp"><CalendarDays size={16}/>{dateLabel(today(),{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span></div><section className="hero"><div className="signalArt" aria-hidden="true"><svg viewBox="0 0 420 220"><g fill="none" stroke="currentColor" strokeLinejoin="round">{[0,1,2,3,4,5,6,7].map(i=><path key={i} transform={'translate('+(-i*3)+' '+(i*6)+')'} opacity={1-i*.105} strokeWidth={i?1.3:3.5} d="M0 108h78l15-12 20 22 37-84 35 139 37-98 23 33h175"/>)}</g></svg></div><div className="herobody"><div className="eyebrow lime"><Radio size={16}/> NEXT AT UKI</div>{next?<><p>{clubName(clubOf(next))} <span>/</span> {act(next)?.name}</p><h2>{listingTitle(next)}</h2>{next.presenter&&<div className="speakerLine heroSpeaker"><UserRound size={20}/><span>{next.presenter}</span></div>}<div className="meta"><span><CalendarDays/>{dateLabel(next.day,{weekday:'short',day:'numeric',month:'short'})}</span><span><Clock3/>{hour(next.start)}</span>{next.venue&&<span><MapPin/>{next.venue}</span>}</div><a className="heroBtn" href={eventLink(next)}>View session</a></>:<h2>No upcoming sessions</h2>}</div></section><div className="columns"><section><div className="heading"><h2>This week</h2><a href="#/calendar">View calendar</a></div>{agenda(active.filter(s=>s.day>=weekStart&&s.day<=weekEnd))}</section><section className="calpanel"><div className="heading"><h3>{dateLabel(today(),{month:'long',year:'numeric'})}</h3><CalendarDays size={18}/></div>{grid(today(),active,true)}</section></div><div className="heading"><h2>Explore clubs</h2><a href="#/clubs">All clubs</a></div><div className="tiles">{clubs.map(tile)}</div></>}
 function content(){if(loading)return <p>Loading schedule…</p>;if(err)return <div role="alert">{err} <button onClick={reload}>Retry</button></div>;if(!page)return home();if(page==='calendar')return calendar();if(page==='manage')return <Staff {...{user,acts,rows,reload}}/>;if(page==='clubs')return <><h1>Clubs</h1><div className="tiles">{clubs.map(tile)}</div></>;if(page==='club'||page==='activity'){let a=acts.find(x=>x.id===id),c=page==='club'?id:a?.club;if(!clubName(c))return <p>Club or activity unavailable.</p>;return <><a href="#/clubs">Clubs</a><h1>{page==='club'?clubName(c):a.name}</h1>{page==='club'?<div className="toolbar">{acts.filter(x=>x.club===c).map(x=><a className="button" key={x.id} href={'#/activity/'+x.id}>{x.name}</a>)}</div>:a.link&&<a className="button" href={a.link} target="_blank" rel="noreferrer">Open {a.name} schedule</a>}<h2>Upcoming sessions</h2>{agenda(active.filter(s=>s.day>=today()&&clubOf(s)===c&&(page==='club'||s.activity===id)))}</>}
-let s=active.find(s=>s.id===id);if(page==='session'&&s)return <section className="panel detail"><Mark club={clubOf(s)}/><p><a href={'#/club/'+clubOf(s)}>{clubName(clubOf(s))}</a> / <a href={'#/activity/'+s.activity}>{act(s)?.name}</a></p><h1>{s.title}</h1><p className="status">{s.status}</p><dl>{[['Date',dateLabel(s.day,{weekday:'long',year:'numeric',month:'long',day:'numeric'})],['Time',hour(s.start)+(s.finish?' – '+hour(s.finish):'')+' (Sri Lanka)'],['Venue',s.venue],['Presenters',s.presenter]].filter(x=>x[1]).map(([k,v])=><React.Fragment key={k}><dt>{k}</dt><dd>{v}</dd></React.Fragment>)}</dl></section>;return <p>Page unavailable. <a href="#/">Return home</a></p>}
-return <><header><a className="brand" href="#/"><img src="/pulse.svg" alt="" width="43" height="43"/><strong>Pulse of Uki Club's</strong></a><button className="mobile" aria-label="Toggle menu" onClick={()=>M(!menu)}>{menu?<X/>:<Menu/>}</button><nav className={menu?'open':''}>{[['','Home',LayoutGrid],['calendar','Calendar',CalendarDays],['clubs','Clubs',Layers3]].map(([key,name,Icon])=><a className={(page===key||(key==='clubs'&&['activity','club'].includes(page)))?'active':''} key={key} href={'#/'+key}><Icon size={16}/>{name}</a>)}</nav><a className="staff" href="#/manage"><LockKeyhole size={15}/>{user?'Manage':'Staff sign in'}</a></header><main>{clubFeedError&&<p role="status" className="notice">A club schedule could not refresh. Retrying automatically.</p>}{webError&&<p role="status" className="notice">Some Web Intro schedules could not refresh. Retrying automatically.</p>}{feedError&&<p role="status" className="notice">Tech Talk updates are temporarily unavailable. Retrying automatically.</p>}{content()}</main><footer><strong>Pulse of Uki Club's</strong>{!db&&<span>Demo schedule</span>}</footer></>}
+let s=active.find(s=>s.id===id||(/^sheet-web-intro-\d+$/.test(id)&&s.external_id===id.slice(6)&&clubOf(s)==='tech'&&act(s)?.name==='Web Intro'));if(page==='session'&&s)return <section className="panel detail"><Mark club={clubOf(s)}/><p><a href={'#/club/'+clubOf(s)}>{clubName(clubOf(s))}</a> / <a href={'#/activity/'+s.activity}>{act(s)?.name}</a></p><h1>{s.title}</h1><p className="status">{s.status}</p><dl>{[['Date',dateLabel(s.day,{weekday:'long',year:'numeric',month:'long',day:'numeric'})],['Time',hour(s.start)+(s.finish?' – '+hour(s.finish):'')+' (Sri Lanka)'],['Venue',s.venue],['Presenters',s.presenter]].filter(x=>x[1]).map(([k,v])=><React.Fragment key={k}><dt>{k}</dt><dd>{v}</dd></React.Fragment>)}</dl>{db&&clubOf(s)==='orators'&&s.status!=='cancelled'&&<PublicOratorRoles key={s.id} id={s.id}/>}</section>;return <p>Page unavailable. <a href="#/">Return home</a></p>}
+return <><header><a className="brand" href="#/"><img src="/pulse.svg" alt="" width="43" height="43"/><strong>Pulse of Uki Club's</strong></a><button className="mobile" aria-label="Toggle menu" onClick={()=>M(!menu)}>{menu?<X/>:<Menu/>}</button><nav className={menu?'open':''}>{[['','Home',LayoutGrid],['calendar','Calendar',CalendarDays],['clubs','Clubs',Layers3]].map(([key,name,Icon])=><a className={(page===key||(key==='clubs'&&['activity','club'].includes(page)))?'active':''} key={key} href={'#/'+key}><Icon size={16}/>{name}</a>)}</nav><a className="staff" href="#/manage"><LockKeyhole size={15}/>{user?'Manage':'Staff sign in'}</a></header><main>{clubFeedError&&<p role="status" className="notice">A club schedule could not refresh. Retrying automatically.</p>}{feedError&&<p role="status" className="notice">Tech Talk updates are temporarily unavailable. Retrying automatically.</p>}{content()}</main><footer><strong>Pulse of Uki Club's</strong>{!db&&<span>Demo schedule</span>}</footer></>}
 createRoot(document.getElementById('root')).render(<App/>)
