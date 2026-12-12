@@ -1,0 +1,71 @@
+.motionControl{display:grid;place-items:center;border-radius:50%;width:38px;height:38px;flex:none;padding:0;color:#1a48ad}
+#root>header{gap:16px}
+.hero+.heading{margin:25px 0 12px}
+.tiles .tile{display:grid;grid-template-columns:68px 1fr;align-items:center;column-gap:14px;padding:20px 15px;border-top:1px solid var(--line);overflow:hidden}
+.tile .corner{top:12px;right:12px}
+.tiles .tile strong{margin:0;font-size:19px;letter-spacing:-.6px;align-self:end}
+.tiles .tile small{align-self:start;font-size:13px}
+.tile .mark,.detail .mark,.clubTitle .mark{width:68px;height:68px;border-radius:20px;grid-row:1/3}
+.mark.tech{color:#00745a;background:#d7f7ed}
+.mark.orators{color:#713acb;background:#f0e6ff}
+.mark.story{color:#c24b0d;background:#ffead8}
+.mark.wellness{color:#00768b;background:#d7f5fa}
+.clubTitle{display:flex;align-items:center;gap:15px;margin:16px 0 24px}
+.clubTitle h1{margin:0;min-width:0}
+.tiles .tile,.tile .corner,.tile .mark,.heroBtn,.event>svg{transition:transform .25s ease,box-shadow .25s ease}
+.tile:is(:hover,:focus-visible) .corner{transform:translate(3px,-3px)}
+.tile:is(:hover,:focus-visible) .mark{transform:scale(1.07) rotate(-4deg)}
+.tile:is(:hover,:focus-visible),.heroBtn:hover{transform:translateY(-3px);box-shadow:0 9px 20px #15458518}
+.event:hover>svg{transform:translateX(4px)}
+@keyframes codeLeft{0%,65%,100%{transform:translateX(0)}28%{transform:translateX(-4px)}}
+@keyframes codeRight{0%,65%,100%{transform:translateX(0)}28%{transform:translateX(4px)}}
+@keyframes typeSlash{0%,80%,100%{stroke-dashoffset:0}24%{stroke-dashoffset:1}56%{stroke-dashoffset:0}}
+@keyframes speak{0%,100%{transform:scaleY(.32)}22%{transform:scaleY(1.45)}48%{transform:scaleY(.6)}70%{transform:scaleY(1.2)}}
+@keyframes action{0%,12%,100%{transform:rotate(-17deg)}31%,40%{transform:rotate(0)}56%{transform:rotate(-21deg)}}
+@keyframes screening{0%,28%,60%,100%{transform:scale(1)}38%{transform:scale(1.42)}}
+@keyframes sway{0%,100%{transform:rotate(-5deg) scaleY(.92)}50%{transform:rotate(5deg) scaleY(1.04)}}
+@keyframes sparkle{0%,100%{transform:scale(.6) rotate(0);opacity:.5}50%{transform:scale(1.2) rotate(90deg);opacity:1}}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .leftBracket{animation:codeLeft 2.7s ease-in-out infinite}
+ .rightBracket{animation:codeRight 2.7s ease-in-out infinite}
+ .codeSlash{stroke-dasharray:1;animation:typeSlash 2.7s ease-in-out infinite}
+ .voiceBar{transform-origin:0 22px;animation:speak 1.2s ease-in-out infinite}
+ .clap{transform-origin:11px 25px;animation:action 3s ease-in-out infinite}
+ .playTriangle{transform-origin:32px 43px;animation:screening 3s ease-in-out infinite}
+ .sprout{transform-origin:32px 54px;animation:sway 3.8s ease-in-out infinite}
+ .sun{transform-origin:20px 13px;animation:sparkle 2.5s ease-in-out infinite}
+ .grid,.detail,.tile,.event,.hero,.clubTitle{animation:appear .38s ease-out backwards}
+ .tile:nth-child(2),.event:nth-of-type(2){animation-delay:.07s}
+ .tile:nth-child(3),.event:nth-of-type(3){animation-delay:.14s}
+ .tile:nth-child(4),.event:nth-of-type(4){animation-delay:.21s}
+ .event:nth-of-type(n+5){animation-delay:.28s}
+}
+.still #root *{animation:none!important;transition:none!important}
+.still .pulseSignalSweep{display:none}
+@media(prefers-reduced-motion:reduce){
+ .motionControl{display:none}
+ #root *{animation:none!important;transition:none!important}
+}
+@media(max-width:1100px){
+ .tiles .tile{display:flex;align-items:flex-start;flex-direction:column;gap:3px}
+ .tiles .tile strong,.tiles .tile small{align-self:auto}
+ .tile .mark{margin-bottom:6px}
+}
+@media(max-width:920px) and (min-width:761px){
+ #root>header{gap:7px;padding-inline:12px}
+ #root>header a{font-size:13px;padding-inline:6px}
+}
+@media(max-width:760px){
+ #root>header{gap:4px}
+ .tile .mark,.clubTitle .mark{width:56px;height:56px;border-radius:16px}
+ .mark svg{width:45px;height:45px}
+ .tiles .tile{padding:14px}
+ .motionControl{border:0}
+}
+@media(max-width:370px){
+ #root>header{padding-inline:8px}
+ .brand{gap:5px;font-size:14px}
+ .mobile,.staff{padding:7px}
+ .motionControl{width:32px}
+}
