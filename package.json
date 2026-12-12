@@ -17,7 +17,8 @@
     "lucide-react": "^1.89.0",
     "papaparse": "^5.7.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^6.0.3"
   },
   "devDependencies": {
     "vite": "^8.4.2"

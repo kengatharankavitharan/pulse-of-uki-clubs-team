@@ -9,6 +9,11 @@
 .oratorsTable{min-width:0;table-layout:fixed}.oratorsTable th:first-child{width:44px}.oratorsTable input:not([type=checkbox]){min-width:0}.publicOratorRoles{margin-top:24px}.publicOratorRoles ul{margin:12px 0 0;padding:0;list-style:none;max-width:660px}.publicOratorRoles li{display:grid;grid-template-columns:minmax(115px,1fr) minmax(0,1.4fr);gap:12px;padding:10px 12px;border-bottom:1px solid #dae1db}.publicOratorRoles li:first-child{border-top:1px solid #dae1db}.publicOratorRoles li span{color:#486154}.publicOratorRoles li strong{overflow-wrap:anywhere}
 .oratorViews{margin-bottom:16px}.oratorRowActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.oratorRowActions button{display:inline-flex;align-items:center;gap:5px}.oratorRowActions button:last-child{color:#9c3030}.oratorReport h3{margin-top:14px}.oratorReport dt{font-size:14px;color:#56675e}.oratorReport dd{margin:0 0 12px}
 
+.trackerImport .trackerRow{display:flex;align-items:flex-start;gap:14px;border-top:1px solid #d5e2db;padding:12px 0;overflow-wrap:anywhere}
+.trackerImport .trackerRow input[type=checkbox]{width:19px;height:19px;flex:none;margin:2px 0;accent-color:#194d3e}
+.trackerImport summary{cursor:pointer;padding:6px 0}
+.trackerImport input[type=file]{max-width:100%;min-width:0}
+.trackerImport .toolbar{flex-wrap:wrap}
 
 /* Keep the trace fully visible as the highlight travels along it. */
 .signalArt { pointer-events: none; }

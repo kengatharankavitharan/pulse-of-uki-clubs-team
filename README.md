@@ -21,3 +21,18 @@ Orators and Web Intro schedules are managed in the website. Apply the numbered S
 
 ## Vercel
 Import the project folder into Vercel as a Vite project. Build command npm run build, output dist. Configure the two VITE_ environment variables before building. Add the production origin to Supabase Auth site settings. Share the production URL with students. Hash routes support direct links and page refreshes without extra server rewrites.
+
+## Orators auto-sync
+
+1. A Supabase admin runs [004_orators_tracker_sync.sql](supabase/migrations/004_orators_tracker_sync.sql) once after the existing Orators editor and public roles migrations. Use the same project as the calendar.
+2. Sign in with your own Orators manager account. Open Manage → Orators → Import tracker → Auto-sync. Paste the Google Sheets URL, choose Connect tracker and generate the private script.
+3. Copy the script into a new **private standalone** project at https://script.google.com/. Do not share it or put it in Git. It contains a write key scoped to this Orators connection. Keep the tracker private.
+4. In the standalone project, enable Show appsscript.json manifest file in editor under Project Settings. Use Copy read-only manifest on the setup page, replace appsscript.json and save. This enables the advanced Sheets service and requests read-only access to spreadsheets, external requests and trigger management. If you use a custom Cloud project, enable the Sheets API there too. Cancel any request for spreadsheet edits or deletion.
+5. Check dates, names and roles first. Running installOrators immediately publishes all matching sessions, including previous dates, and schedules checks every five minutes. Review Google's permission prompt before authorizing. No web app deployment is needed.
+6. Check Last sync in Auto-sync and inspect the calendar or Session Reports. Open calendars refresh every minute. For errors see Apps Script → Executions. A failed batch leaves the previous schedule intact. Google quotas and trigger delays can affect timing.
+
+The template uses tabs Orator S-01 through Orator S-25. Keep session numbers fixed. B3 holds the theme, E3 the date, B4 the word and E4 the start time in Sri Lankan local time. Use DD-MMM-YYYY and HH:mm. Keep Student Name and Session Role or Planned Role in B8 and C8 with students in rows 9–28. The roster excludes attendance, substitutes, completion and remarks.
+
+Import tracker remains a one-time snapshot. Auto-sync creates sessions and updates changed tracker rows by number. The first run can replace existing themes, dates, starts, words and roles. Venue, end time and status stay under staff control. Cancelled and unpublished sessions are skipped. Removing a tab does not delete sessions. To stop, disconnect in Auto-sync and delete the trigger in Apps Script. Replacing a connection rotates its private key. The connection stops working if its creator loses Orators access.
+
+Run the tests with `node --test tests/*.mjs`.
