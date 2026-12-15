@@ -1,1 +1,5 @@
-{"buildCommand":"npm run build","outputDirectory":"dist"}
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "crons": [{ "path": "/api/web-intro-reminders", "schedule": "0 12 * * *" }]
+}
