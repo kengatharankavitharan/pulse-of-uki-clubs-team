@@ -1,12 +1,18 @@
-.highlights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:14px;margin:0 0 20px}
-.focusDay{--accent:#1847b6;--wash:#e7efff;--edge:#a8c5ff;background:white;border:1px solid var(--edge);border-radius:16px;overflow:hidden;min-width:0}
-.focusDay.currentDay{--accent:#893906;--wash:#fff1ce;--edge:#efbd5b}
-.focusDay h2{display:flex;gap:9px;align-items:center;margin:0;background:var(--wash);color:var(--accent);padding:11px 16px;font-size:18px;letter-spacing:-.3px}
-.focusDay h2 time{margin-left:auto;font-size:13px;letter-spacing:0}
-.focusDay a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px;color:var(--ink);text-decoration:none}
-.focusDay a+a{border-top:1px solid var(--line)}
-.focusDay a:hover,.focusDay a:focus-visible{background:var(--wash);outline-offset:-3px}
-.focusDay a time{background:var(--wash);color:var(--accent);font-size:14px;font-weight:700;padding:6px 8px;border-radius:8px;white-space:nowrap}
-.focusDay strong,.focusDay small{display:block;overflow-wrap:anywhere}
-.focusDay small{color:var(--muted);margin-top:3px}
-@media(max-width:420px){.focusDay a{gap:7px;padding:12px 8px}.focusDay a time{font-size:12px}}
+.highlights{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.focusDay{overflow-wrap:anywhere}
+.focusDay .signalArt{pointer-events:none}
+.focusDay .eyebrow{text-transform:uppercase}
+.focusDay .dayEntry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;position:relative;padding:14px 38px;background:#081e54db;border-top:1px solid #ffffff38}
+.focusDay .dayEntry:hover,.focusDay .dayEntry:focus-visible{background:#123d96;outline-offset:-4px}
+.dayEntry time{color:#a2f6ff;font-weight:700;white-space:nowrap}
+.dayEntry small{display:block;color:#d8e7ff}
+@media(max-width:760px){
+  .focusDay.hero .signalArt{inset:0 0 auto auto;height:72px;width:38%;opacity:1}
+  .focusDay .eyebrow{max-width:62%;min-height:32px;letter-spacing:1px}
+  .focusDay .dayEntry{padding:14px 18px;gap:10px;font-size:14px}
+}
+@media(min-width:761px){
+  .focusDay.hero{display:grid;grid-template-columns:minmax(0,1fr)}
+  .focusDay.hero .signalArt,.focusDay.hero .herobody{grid-area:1/1}
+  .focusDay.hero .herobody{width:62%}
+}

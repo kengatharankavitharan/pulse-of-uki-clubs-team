@@ -33,7 +33,7 @@ export function PulseSignal() {
 
 export function PulseLogo() {
   return <svg className="pulseLogo" width="43" height="43" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-    <rect width="64" height="64" rx="16" fill="#143b34"/>
-    <path className="pulseLogoWave" d={logoWaveform} fill="none" stroke="#d4fc84" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
+    <rect width="64" height="64" rx="16" fill="#1644bf"/>
+    <path className="pulseLogoWave" d={logoWaveform} fill="none" stroke="#9df7ff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 }
