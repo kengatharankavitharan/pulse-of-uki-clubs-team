@@ -2,22 +2,18 @@ import React, {useState} from 'react'
 import {CalendarPlus, Trash2} from 'lucide-react'
 import {db, dateLabel, hour, today} from './data'
 import {sessionEnd} from './visibility.mjs'
+import WebIntroReports, {reportDateOptions} from './WebIntroReports'
 
 function numberOf(session) {
   return Number(session?.external_id?.match(/^web-intro-(\d+)$/)?.[1] || 0)
 }
 
-const dateOptions = {day:'numeric', month:'short', year:'numeric'}
-
 export default function WebIntro({activity, sessions, run, reload, busy}) {
   const [view, setView] = useState('sessions')
   const [editing, setEditing] = useState(null)
-  const [reportId, setReportId] = useState(null)
   const current = sessions.find(session=>session.id===editing)
   const now = Date.now()
-  const ended = sessions.filter(session=>sessionEnd(session)<=now)
-  const report = ended.find(session=>session.id===reportId)
-  const displayed = view==='reports' ? [...ended].reverse() : sessions.filter(session=>sessionEnd(session)>now)
+  const displayed = sessions.filter(session=>sessionEnd(session)>now)
   const nextNumber = Math.max(0,...sessions.map(numberOf))+1
 
   function save(event) {
@@ -50,7 +46,6 @@ export default function WebIntro({activity, sessions, run, reload, busy}) {
       const result = await db.from('sessions').delete().eq('id',session.id).eq('activity',activity.id).select('id').single()
       if (result.error) throw result.error
       await reload()
-      if(reportId===session.id) setReportId(null)
     },'Web Intro session deleted.')
   }
 
@@ -73,27 +68,20 @@ export default function WebIntro({activity, sessions, run, reload, busy}) {
       <button className="button" type="button" disabled={busy} onClick={()=>setEditing(null)}>Back to sessions</button>
     </form> : <>
       <div className="staffActions oratorViews" aria-label="Web Intro session views">
-        <button aria-pressed={view==='sessions'} onClick={()=>{setView('sessions');setReportId(null)}}>Sessions</button>
+        <button aria-pressed={view==='sessions'} onClick={()=>setView('sessions')}>Sessions</button>
         <button aria-pressed={view==='reports'} onClick={()=>setView('reports')}>Session Reports</button>
       </div>
-      {report?<section className="oratorReport">
-        <button onClick={()=>setReportId(null)}>Back to reports</button>
-        <h3>{report.title}</h3>
-        <dl>
-          <dt>Date and time</dt><dd>{dateLabel(report.day,dateOptions)} · {hour(report.start)}{report.finish&&' – '+hour(report.finish)}</dd>
-          <dt>Presenter</dt><dd>{report.presenter || 'To be assigned'}</dd>
-          {report.venue&&<><dt>Venue</dt><dd>{report.venue}</dd></>}
-          <dt>Status</dt><dd>{report.status==='cancelled'?'Cancelled':'Ended'}</dd>
-        </dl>
-      </section>:displayed.length ? <ul className="accessList">
+      {view==='reports'
+        ? <WebIntroReports sessions={sessions} now={now} onDelete={remove} busy={busy}/>
+        : displayed.length ? <ul className="accessList">
         {displayed.map(session=><li key={session.id}>
-          <div><strong>{session.title}</strong><small>{dateLabel(session.day,dateOptions)} · {hour(session.start)}{session.presenter&&' · '+session.presenter}{session.status==='cancelled'&&' · Cancelled'}</small></div>
+          <div><strong>{session.title}</strong><small>{dateLabel(session.day,reportDateOptions)} · {hour(session.start)}{session.presenter&&' · '+session.presenter}{session.status==='cancelled'&&' · Cancelled'}</small></div>
           <div className="oratorRowActions">
-            {view==='reports'?<button onClick={()=>setReportId(session.id)}>View report</button>:<button onClick={()=>setEditing(session.id)}>Edit session</button>}
+            <button onClick={()=>setEditing(session.id)}>Edit session</button>
             <button disabled={busy} onClick={()=>remove(session)}><Trash2 size={16}/> Delete</button>
           </div>
         </li>)}
-      </ul>:<p>{view==='reports'?'No ended sessions yet.':'No upcoming or ongoing Web Intro sessions.'}</p>}
+      </ul>:<p>No upcoming or ongoing Web Intro sessions.</p>}
     </>}
   </section>
 }
