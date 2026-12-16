@@ -97,3 +97,12 @@ h2{font-size:24px;letter-spacing:-.035em}
  .publicOratorRoles li span{font-size:13px;color:var(--muted)}
  .publicOratorRoles li strong{text-align:left}
 }
+
+.techActivityTiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.techActivityTiles .tile { width: 100%; text-align: left; }
+.techActivityTiles .tile[aria-pressed=true] { background: var(--tint); border-color: #87aaf5; }
+.webIntroViews { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.webIntroViews [aria-current=page] { background: var(--tint); color: #1645bd; border-color: #c2d5ff; }
+.webIntroReports .sessionPicker { margin-top: 12px; }
+.webIntroReports .oratorRowActions button { color: inherit; }
+.webIntroReports .oratorRowActions .reportDelete { color: #9c3030; }

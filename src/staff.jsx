@@ -3,6 +3,7 @@ import {FileSpreadsheet, KeyRound, LogOut, Eye, EyeOff, ArrowRight, ChevronLeft}
 import {PulseLogo} from './Pulse'
 import Orators from './Orators'
 import WebIntro from './WebIntro'
+import TechXActivities from './TechXActivities'
 import {ClubSheet} from './ClubSheet'
 import {db, clubs} from './data'
 
@@ -165,7 +166,8 @@ function Dashboard({user, acts, rows, reload}) {
   const allowed = clubs.filter(([id]) => access?.council || access?.assignments.some(row=>row.person===user.id&&row.club===id))
   const club = allowed.find(([id])=>id===clubId) || allowed[0]
   const activities = acts.filter(row=>row.club===club?.[0])
-  const activity = activities.find(row=>row.id===activityId) || activities[0]
+  const tech = club?.[0]==='tech'
+  const activity = activities.find(row=>row.id===activityId) || (tech ? null : activities[0])
   const orators = club?.[0]==='orators'
   const oratorsActivity = activities.find(row=>row.name==='Orators')
   const oratorsSessions = rows.filter(row=>oratorsActivity && row.activity===oratorsActivity.id)
@@ -189,13 +191,14 @@ function Dashboard({user, acts, rows, reload}) {
         {allowed.map(([id,name])=><button key={id} aria-pressed={club[0]===id} onClick={()=>{setClub(id);setActivity('');setTab('sheet')}}>{name}</button>)}
       </div>
       <div className="staffActions">
-        <button aria-pressed={tab==='sheet'} onClick={()=>setTab('sheet')}><FileSpreadsheet size={18}/> {orators ? 'Orators sessions' : webIntro ? 'Web Intro sessions' : 'Connect Google Sheet'}</button>
+        <button aria-pressed={tab==='sheet'} onClick={()=>setTab('sheet')}><FileSpreadsheet size={18}/> {tech ? 'Tech X activities' : orators ? 'Orators sessions' : 'Connect Google Sheet'}</button>
         {access.council && <button aria-pressed={tab==='access'} onClick={()=>setTab('access')}><KeyRound size={18}/> Club Presidents</button>}
       </div>
-      {tab!=='access' && !orators && activities.length>1 && <label className="sessionPicker">Activity<select value={activity.id} onChange={event=>setActivity(event.target.value)}>
+      {tab==='sheet' && tech && <TechXActivities options={activities} selected={activityId} onSelect={setActivity}/>}
+      {tab!=='access' && !orators && !tech && activities.length>1 && <label className="sessionPicker">Activity<select value={activity.id} onChange={event=>setActivity(event.target.value)}>
         {activities.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}
       </select></label>}
-      {tab==='sheet' && (orators ? <Orators sessions={oratorsSessions} {...{run,reload,busy}}/> : webIntro ? <WebIntro activity={activity} sessions={rows.filter(row=>row.activity===activity.id)} {...{run,reload,busy}}/> : existingFeed ? <section className="panel"><h2>Google Sheet connected</h2><p>{activity.name} updates automatically from its existing schedule.</p></section>
+      {tab==='sheet' && (!tech || activity) && (orators ? <Orators sessions={oratorsSessions} {...{run,reload,busy}}/> : webIntro ? <WebIntro activity={activity} sessions={rows.filter(row=>row.activity===activity.id)} {...{run,reload,busy}}/> : existingFeed ? <section className="panel"><h2>Google Sheet connected</h2><p>{activity.name} updates automatically from its existing schedule.</p></section>
         : <ClubSheet key={activity?.id||club[0]} activity={activity||{name:club[1]}} {...{ensureActivity,run,reload,busy}}/>)}
       {tab==='access' && access.council && <Access {...access} {...{run,refresh,busy}}/>}
     </>}
