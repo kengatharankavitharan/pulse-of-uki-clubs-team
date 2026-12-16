@@ -18,6 +18,7 @@
 }
 
 :root{--ice:#90edff}
+@media(max-width:760px){
 #root>header{position:relative;z-index:5;margin:18px auto 0;width:min(1190px,94%);height:70px;padding:8px 12px 8px 18px;border:1px solid #b6e7ff40;background:#061b40ed;color:white;box-shadow:0 10px 40px #00153730;border-radius:46px;gap:14px;backdrop-filter:blur(20px)}
 #root>header .brandGroup{gap:12px}
 #root>header .schoolLink{border:0;background:white;border-radius:30px;padding:5px 9px;display:flex}
@@ -30,19 +31,10 @@
 #root>header .staff{color:#052350;background:linear-gradient(115deg,#a7f4ff,#75bdff);box-shadow:0 4px 22px #44c7ff30;border:0}
 #root>header .staff{padding:13px 22px}
 #root>header .staff:hover,.staffLogin button[type=submit]:hover{filter:brightness(1.1);transform:translateY(-2px)}
-.accessLabel{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase}
-.staffLogin h1{font-family:Georgia,'Times New Roman',serif;color:white;letter-spacing:-.045em;font-weight:normal;line-height:1.03}
-@media(prefers-reduced-motion:no-preference){
- .staffLogin{animation:riseIn .48s ease-out}
- @keyframes riseIn{from{opacity:0;transform:translateY(12px)}}
-}
-@media(max-width:1050px){
  #root>header nav a,#root>header .staff{padding:10px 12px}
  #root>header .brand{font-size:16px}
  #root>header .staff span{display:none}
  #root>header{gap:6px}
-}
-@media(max-width:760px){
  #root>header{width:95%;height:62px;margin-top:12px;padding:6px 9px}
  #root>header .mobile{color:white;background:transparent}
  #root>header nav.open{background:#061d40;top:110%;border-radius:22px}
@@ -51,6 +43,12 @@
  #root>header .pulseLogo{width:26px;height:26px}
  #root>header .brand{font-size:15px;gap:5px}
  #root>header nav a{font-size:13px;padding:10px 7px}
+}
+.accessLabel{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase}
+.staffLogin h1{font-family:Georgia,'Times New Roman',serif;color:white;letter-spacing:-.045em;font-weight:normal;line-height:1.03}
+@media(prefers-reduced-motion:no-preference){
+ .staffLogin{animation:riseIn .48s ease-out}
+ @keyframes riseIn{from{opacity:0;transform:translateY(12px)}}
 }
 @media(max-width:390px){
  #root>header .brand strong{max-width:82px;white-space:normal;line-height:1.05}
