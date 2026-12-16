@@ -1,49 +1,43 @@
-import React, {useState} from 'react'
-import {Radio, CalendarDays, Clock3, MapPin, ArrowLeft, ArrowRight, ArrowDown} from 'lucide-react'
+import React from 'react'
+import {Radio,CalendarDays,Clock3,MapPin,UserRound,ChevronRight} from 'lucide-react'
 import {dateLabel,hour,shift} from './data'
+import {PulseSignal} from './Pulse'
 import './highlights.css'
 
 export default function Highlights({today,items,title,club,activity,link,next}) {
-  const [selected,select] = useState(null)
-  const tomorrow = shift(today,1)
-  const near = items.filter(s=>[today,tomorrow].includes(s.day) && !['cancelled','completed'].includes(s.status))
-  const start = next ? items.indexOf(next) : -1
-  const later = start < 0 ? [] : items.slice(start).filter(s=>s.day>tomorrow && !['cancelled','completed'].includes(s.status))
-  const slides = [...near,...later.slice(0,Math.max(0,5-near.length))]
-  const days = [today,tomorrow].map(day=>near.find(s=>s.day===day)).filter(Boolean)
-  const index = Math.max(0,slides.findIndex(s=>s.id===selected))
-  const current = slides[index]
-  const label = s=>s.day===today?'Today':s.day===tomorrow?'Tomorrow':dateLabel(s.day,{day:'numeric',month:'short'})
-  const move = delta=>select(slides[(index+delta+slides.length)%slides.length].id)
-  const [headline,...details] = current ? title(current).split(' · ') : ['Club schedule']
-  return <section className="coast" aria-label="Featured club sessions" aria-roledescription="carousel">
-    <div className="featureCopy" aria-live="polite" aria-atomic="true">
-      {days.length===2 ? <div className="dayChoices">
-        {days.map(s=><button key={s.day} aria-pressed={current.day===s.day} onClick={()=>select(s.id)}>{label(s)}</button>)}
-      </div> : <div className="dayBadge"><Radio size={17}/>{current && current.day<=tomorrow?label(current)+' at UKI':'UKI · Kilinochchi'}</div>}
-      <div key={current?.id} className="featureText">
-        <h1>{!details.length && headline.includes(' ') ? <>{headline.slice(0,headline.lastIndexOf(' '))} <em>{headline.split(' ').pop()}</em></> : headline}{details.length>0 && <em> · {details.join(' · ')}</em>}</h1>
-        {current ? <>
-          <p>{[club(current),activity(current)!==club(current)&&activity(current)!==headline&&activity(current),current.presenter].filter(Boolean).join('  /  ')}</p>
-          <div className="featureWhen">
-            <span><CalendarDays/>{dateLabel(current.day,{weekday:'short',day:'numeric',month:'short'})}</span>
-            <span><Clock3/>{hour(current.start)}</span>
-            {current.venue && <span><MapPin/>{current.venue}</span>}
-          </div></> : <p>No upcoming sessions</p>}
-        <div className="featureActions">
-          <a href={current?link(current):'#/clubs'}>{current?'View session':'Explore clubs'} <ArrowRight size={17}/></a>
-          <a href="#/calendar">View calendar</a>
+  const groups = [
+    {day:today,label:'Today at UKI'},
+    {day:shift(today,1),label:'Tomorrow at UKI'}
+  ].map(group=>({...group,rows:items.filter(s=>s.day===group.day &&
+    !['cancelled','completed'].includes(s.status))})).filter(group=>group.rows.length)
+  if (!groups.length) groups.push({day:'next',label:'Next at UKI',rows:next?[next]:[]})
+
+  return <div className="highlights">
+    {groups.map(({day,label,rows:[first,...rest]})=>
+      <section key={day} aria-label={label} className="hero focusDay">
+        <PulseSignal/>
+        <div className="herobody">
+          <div className="eyebrow lime"><Radio size={16}/>{label}</div>
+          {first ? <>
+            <p>{club(first)}{activity(first) && activity(first)!==club(first) &&
+              <> <span>/</span> {activity(first)}</>}</p>
+            <h2>{title(first)}</h2>
+            {first.presenter && <div className="speakerLine heroSpeaker">
+              <UserRound size={20}/><span>{first.presenter}</span>
+            </div>}
+            <div className="meta">
+              <span><CalendarDays/>{dateLabel(first.day,{weekday:'short',day:'numeric',month:'short'})}</span>
+              <span><Clock3/>{hour(first.start)}</span>
+              {first.venue && <span><MapPin/>{first.venue}</span>}
+            </div>
+            <a className="heroBtn" href={link(first)}>View session <ChevronRight size={17}/></a>
+          </> : <h2>No upcoming sessions</h2>}
         </div>
-      </div>
-    </div>
-    {slides.length>1 && <>
-      <button className="slidePrev" aria-label="Previous session" onClick={()=>move(-1)}><ArrowLeft/></button>
-      <button className="slideNext" aria-label="Next session" onClick={()=>move(1)}><ArrowRight/></button>
-    </>}
-    <div className="featureFoot">
-      {slides.length>1 && <div className="slideTrack">{slides.map((s,i)=>
-        <button key={s.id} aria-label={label(s)+' · '+hour(s.start)+' · '+title(s)} aria-current={i===index?'true':undefined} onClick={()=>select(s.id)}/>)}</div>}
-      <button className="scrollClubs" onClick={e=>e.currentTarget.closest('section').nextElementSibling.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}>Explore clubs <ArrowDown size={15}/></button>
-    </div>
-  </section>
+        {rest.map(s=><a className="dayEntry" key={s.id} href={link(s)}>
+          <time>{hour(s.start)}</time>
+          <span><strong>{title(s)}</strong><small>{[club(s),s.presenter].filter(Boolean).join(' · ')}</small></span>
+          <ChevronRight size={18}/>
+        </a>)}
+      </section>)}
+  </div>
 }
