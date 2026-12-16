@@ -1,0 +1,18 @@
+.highlights{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.focusDay{overflow-wrap:anywhere}
+.focusDay .signalArt{pointer-events:none}
+.focusDay .eyebrow{text-transform:uppercase}
+.focusDay .dayEntry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;position:relative;padding:14px 38px;background:#081e54db;border-top:1px solid #ffffff38}
+.focusDay .dayEntry:hover,.focusDay .dayEntry:focus-visible{background:#123d96;outline-offset:-4px}
+.dayEntry time{color:#a2f6ff;font-weight:700;white-space:nowrap}
+.dayEntry small{display:block;color:#d8e7ff}
+@media(max-width:760px){
+  .focusDay.hero .signalArt{inset:0 0 auto auto;height:72px;width:38%;opacity:1}
+  .focusDay .eyebrow{max-width:62%;min-height:32px;letter-spacing:1px}
+  .focusDay .dayEntry{padding:14px 18px;gap:10px;font-size:14px}
+}
+@media(min-width:761px){
+  .focusDay.hero{display:grid;grid-template-columns:minmax(0,1fr)}
+  .focusDay.hero .signalArt,.focusDay.hero .herobody{grid-area:1/1}
+  .focusDay.hero .herobody{width:62%}
+}
