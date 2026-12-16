@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react'
-import {FileSpreadsheet, KeyRound, LogOut, Eye, EyeOff, ArrowRight} from 'lucide-react'
+import {FileSpreadsheet, KeyRound, CalendarDays, Users, LogOut, Eye, EyeOff, ArrowRight, ChevronLeft} from 'lucide-react'
+import {PulseLogo} from './Pulse'
 import Orators from './Orators'
 import WebIntro from './WebIntro'
 import {ClubSheet} from './ClubSheet'
@@ -36,26 +37,41 @@ function SignIn() {
     }
   }
   return <section className="panel staffLogin">
-    <div className="keyBadge"><KeyRound size={23}/></div>
-    <div className="accessLabel">UKI · Kilinochchi</div>
-    <h1>Staff sign in</h1>
-    <p>Manage your club schedule and sessions.</p>
+    <div className="accessStory">
+      <div className="accessTop"><PulseLogo/><strong>Pulse of UKI</strong><span>Staff access</span></div>
+      <div className="accessIntro">
+        <div className="accessLabel">UKI · Kilinochchi</div>
+        <h2>Your clubs.<br/>One <em>schedule.</em></h2>
+        <p>Keep students up to date on what’s happening at UKI.</p>
+      </div>
+      <div className="accessFeatures">
+        <div><CalendarDays/><span><b>Club calendar</b>Plan sessions, times and venues.</span></div>
+        <div><Users/><span><b>Session roles</b>Assign presenters and check the roster.</span></div>
+      </div>
+      <div className="accessBase">Pulse of UKI Clubs <a href="#/calendar">View calendar →</a></div>
+    </div>
+    <div className="accessForm">
+    <a href="#/"><ChevronLeft size={15}/> Back to schedule</a>
+    <div className="accessLabel">Staff portal</div>
+    <h1>Welcome back</h1>
+    <p>Sign in with your staff email to manage your club.</p>
     <form className="form" onSubmit={db ? submit : e=>e.preventDefault()}>
       <Field label="Email address" name="email" placeholder="Your staff email" type="email" autoComplete="username" disabled={!db} required/>
       <div>
         <label htmlFor="staffPass">Password</label>
         <div className="secretField">
-          <input id="staffPass" name="password" placeholder="Your password" type={visible?'text':'password'} autoComplete="current-password" disabled={!db} required/>
-          <button type="button" disabled={!db} onClick={()=>setVisible(v=>!v)} aria-label={visible?'Hide password':'Show password'}>
+          <input id="staffPass" name="password" placeholder="Your password" type={visible?'text':'password'} autoComplete={db?"current-password":"off"} defaultValue={db?undefined:"Demo only"} readOnly={!db} required/>
+          <button type="button" aria-controls="staffPass" onClick={()=>setVisible(v=>!v)} aria-label={visible?'Hide password':'Show password'}>
             {visible?<EyeOff size={19}/>:<Eye size={19}/>}
           </button>
         </div>
       </div>
       <button type="submit" disabled={!db||busy}>{busy ? 'Signing in…' : 'Sign in'} <ArrowRight size={17}/></button>
       {error && <p role="alert">{error}</p>}
-      {!db && <small>Staff sign-in is unavailable in this preview.</small>}
+      {!db && <small>Preview only. Try the eye icon with the sample password.</small>}
     </form>
-    <a href="#/">Back to schedule</a>
+    <small>Need access? Contact your Student Council.</small>
+    </div>
   </section>
 }
 
