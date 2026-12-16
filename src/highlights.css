@@ -1,0 +1,116 @@
+.highlights{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.focusDay{overflow-wrap:anywhere}
+.focusDay .signalArt{pointer-events:none}
+.focusDay .eyebrow{text-transform:uppercase}
+.focusDay .dayEntry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;position:relative;padding:14px 38px;background:#081e54db;border-top:1px solid #ffffff38}
+.focusDay .dayEntry:hover,.focusDay .dayEntry:focus-visible{background:#123d96;outline-offset:-4px}
+.dayEntry time{color:#a2f6ff;font-weight:700;white-space:nowrap}
+.dayEntry small{display:block;color:#d8e7ff}
+@media(max-width:760px){
+  .focusDay.hero .signalArt{inset:0 0 auto auto;height:72px;width:38%;opacity:1}
+  .focusDay .eyebrow{max-width:62%;min-height:32px;letter-spacing:1px}
+  .focusDay .dayEntry{padding:14px 18px;gap:10px;font-size:14px}
+}
+@media(min-width:761px){
+  .focusDay.hero{display:grid;grid-template-columns:minmax(0,1fr)}
+  .focusDay.hero .signalArt,.focusDay.hero .herobody{grid-area:1/1}
+  .focusDay.hero .herobody{width:62%}
+}
+
+:root{--ice:#90edff}
+@media(max-width:760px){
+#root>header{position:relative;z-index:5;margin:18px auto 0;width:min(1190px,94%);height:70px;padding:8px 12px 8px 18px;border:1px solid #b6e7ff40;background:#061b40ed;color:white;box-shadow:0 10px 40px #00153730;border-radius:46px;gap:14px;backdrop-filter:blur(20px)}
+#root>header .brandGroup{gap:12px}
+#root>header .schoolLink{border:0;background:white;border-radius:30px;padding:5px 9px;display:flex}
+#root>header .schoolLink img{height:33px;width:49px}
+#root>header .brand{color:white;letter-spacing:-.4px;gap:8px;font-size:18px}
+#root>header .pulseLogo{width:34px;height:34px}
+#root>header nav{padding:4px;background:#ffffff08;border:1px solid #d7ecff25;border-radius:36px}
+#root>header nav a,#root>header .staff{border-radius:28px;color:#e2eeff;gap:8px;padding:10px 18px}
+#root>header nav a:is(.active,:hover){color:var(--ice);background:#589cff29;box-shadow:inset 0 0 0 1px #92d6ff4d;text-decoration:none}
+#root>header .staff{color:#052350;background:linear-gradient(115deg,#a7f4ff,#75bdff);box-shadow:0 4px 22px #44c7ff30;border:0}
+#root>header .staff{padding:13px 22px}
+#root>header .staff:hover,.staffLogin button[type=submit]:hover{filter:brightness(1.1);transform:translateY(-2px)}
+ #root>header nav a,#root>header .staff{padding:10px 12px}
+ #root>header .brand{font-size:16px}
+ #root>header .staff span{display:none}
+ #root>header{gap:6px}
+ #root>header{width:95%;height:62px;margin-top:12px;padding:6px 9px}
+ #root>header .mobile{color:white;background:transparent}
+ #root>header nav.open{background:#061d40;top:110%;border-radius:22px}
+ #root>header .schoolLink img{width:36px;height:27px}
+ #root>header .brandGroup{gap:6px}
+ #root>header .pulseLogo{width:26px;height:26px}
+ #root>header .brand{font-size:15px;gap:5px}
+ #root>header nav a{font-size:13px;padding:10px 7px}
+}
+.accessLabel{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase}
+.staffLogin h1{font-family:Georgia,'Times New Roman',serif;color:white;letter-spacing:-.045em;font-weight:normal;line-height:1.03}
+@media(prefers-reduced-motion:no-preference){
+ .staffLogin{animation:riseIn .48s ease-out}
+ @keyframes riseIn{from{opacity:0;transform:translateY(12px)}}
+}
+@media(max-width:390px){
+ #root>header .brand strong{max-width:82px;white-space:normal;line-height:1.05}
+ #root>header nav a svg{display:none}
+}
+
+#root>header:has(+main.accessPage),.accessPage+footer,.accessPage>.notice{display:none}
+.accessPage{max-width:none;background:radial-gradient(ellipse at 26% 60%,#cde3fb,transparent 60%),#f0f6ff;min-height:100svh;display:grid;place-items:center;padding:36px 24px}
+.accessPage .staffLogin{width:min(1030px,100%);min-width:0;max-width:none;display:grid;grid-template-columns:46% 54%;padding:0;margin:0;overflow:hidden;border:0;border-radius:30px;box-shadow:0 25px 80px #04265e25}
+.accessStory{padding:44px 40px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;color:white;background:linear-gradient(#021639bf,transparent 26%,transparent 56%,#041d49e6 82%,#031737),url(/uki-campus.webp) center/cover #0c3577}
+.accessTop,.accessBase,.accessForm>a{display:flex;align-items:center;gap:12px}
+.accessTop strong{letter-spacing:.2px;font-size:18px}
+.accessTop span{margin-left:auto;border:1px solid #ffffff42;border-radius:26px;padding:6px 12px;letter-spacing:1.8px;font-size:10px;font-weight:700;text-transform:uppercase}
+.accessLabel,.accessBase a{color:var(--ice)}
+.accessStory h2{font:normal clamp(36px,3.6vw,48px)/1 Georgia,serif;letter-spacing:-.045em;margin:10px 0 0}
+.accessIntro{margin-top:auto}
+.accessStory em{font-style:normal;color:var(--ice)}
+.accessBase{padding-top:22px;border-top:1px solid #cee6ff42;justify-content:space-between;font-size:13px}
+.accessForm{align-self:center;min-width:0;padding:50px clamp(30px,4vw,58px)}
+.accessForm>a{width:fit-content;gap:4px;font-size:13px;font-weight:600;margin-bottom:32px}
+.accessForm .accessLabel{color:#225dbe}
+.accessForm h1{font-size:clamp(36px,4vw,52px);margin:10px 0;color:#081e44}
+.accessForm p{color:#526583;font-size:14px;margin:14px 0 30px}
+.accessForm .form{gap:20px}
+.accessForm .form label{color:#0e284d;gap:7px;margin:0}
+.accessForm .form input{height:51px;padding:0 15px;border:1px solid #cdd9ea;border-radius:14px;font-weight:400;font-size:16px}
+.secretField{position:relative;margin-top:7px}
+.accessForm .secretField input{padding-right:50px}
+.accessForm .secretField button{position:absolute;right:2px;top:0;height:100%;background:none;color:#456083;border:0;margin:0;padding:0 14px}
+.accessForm .form button[type=submit]{position:relative;background:linear-gradient(112deg,#103791,#1863ed);box-shadow:0 8px 18px #1655d22e;border:0;color:white;margin:0;border-radius:15px;display:flex;gap:12px;align-items:center;justify-content:center;height:52px;font-weight:650}
+.accessForm small{display:block;text-align:center;color:#526583}
+.accessForm>small{margin-top:24px}
+.accessForm [role=alert]{color:#ab2131;margin:0}
+@media(max-width:900px){.accessStory{padding:36px 25px}.accessTop span{display:none}}
+@media(max-width:740px){
+ .accessPage{padding:20px 14px}
+ .accessPage .staffLogin{grid-template-columns:100%;max-width:470px;border-radius:23px}
+ .accessStory{padding:16px 22px;background:transparent;color:#082755}
+ .accessTop span{border-color:#aac5eb;color:#174999}
+ .accessPage{position:relative;isolation:isolate;overflow:hidden;background:#10365e}
+ .accessPage::before{content:"";position:absolute;inset:-16px;z-index:-1;background:linear-gradient(#07244520,#08204460),url(/uki-campus.webp) center/cover;filter:blur(5px)}
+ .accessPage .staffLogin{background:rgba(255,255,255,.92);border:1px solid #ffffffaa;box-shadow:0 18px 46px #061f4959}
+ .accessPage .accessForm{padding-top:6px}
+ .accessTop span{display:block;font-size:9px;padding:5px 8px;letter-spacing:1px}
+ .accessTop strong{font-size:15px}
+ .accessTop svg{width:32px}
+ .accessIntro,.accessBase{display:none}
+ .accessForm{padding:25px 22px}
+ .accessForm>a{margin-bottom:22px}
+}
+.accessTop .pulseLogo rect{fill:#1644bf}
+.accessTop .pulseLogoWave{stroke:#9df7ff}
+.accessForm .secretField button:hover{color:#1253d6}
+.highlights + .heading{margin-top:30px}
+
+.accessForm .form button[type=submit] svg{position:absolute;right:9px;width:34px;height:34px;padding:7px;border-radius:11px;background:#c4f6ff;color:#093b9c}
+.accessForm .form button[type=submit]:disabled{opacity:.8}
+@media(min-width:761px){
+ #root>header .staff{border:0;border-radius:24px;background:linear-gradient(110deg,#0b3082,#175de4);color:white;box-shadow:0 5px 14px #154ec626;padding:7px 17px 7px 8px}
+ #root>header .staff svg{padding:7px;width:30px;height:30px;border-radius:50%;color:#bdf5ff;background:#ffffff21}
+}
+@media(prefers-reduced-motion:no-preference){
+ .accessForm button[type=submit] svg{transition:transform .2s}
+ .accessForm button[type=submit]:enabled:hover svg{transform:translateX(3px)}
+}

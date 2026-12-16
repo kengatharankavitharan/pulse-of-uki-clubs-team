@@ -1,5 +1,4 @@
-import React,{useState,useEffect} from 'react'
-import {Pause,Play} from 'lucide-react'
+import React from 'react'
 import './club-motion.css'
 
 function Code(){
@@ -48,18 +47,4 @@ export function Mark({club}){
     <svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="currentColor"
       strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><Symbol/></svg>
   </span>:null
-}
-export function MotionControl(){
-  const [paused,setPaused]=useState(()=>{
-    try{return localStorage.getItem('uki-pause')==='yes'}catch{return false}
-  })
-  useEffect(()=>{
-    document.documentElement.classList.toggle('still',paused)
-    return ()=>document.documentElement.classList.remove('still')
-  },[paused])
-  const label=paused?'Play animations':'Pause animations'
-  return <button className="motionControl" type="button" title={label} aria-label={label} onClick={()=>{
-    try{localStorage.setItem('uki-pause',paused?'no':'yes')}catch{}
-    setPaused(!paused)
-  }}>{paused?<Play size={17}/>:<Pause size={17}/>}</button>
 }
