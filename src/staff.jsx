@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react'
-import {FileSpreadsheet, KeyRound, LogOut} from 'lucide-react'
+import {FileSpreadsheet, KeyRound, LogOut, Eye, EyeOff, ArrowRight} from 'lucide-react'
 import Orators from './Orators'
 import WebIntro from './WebIntro'
 import {ClubSheet} from './ClubSheet'
@@ -20,6 +20,7 @@ function values(form) {
 }
 
 function SignIn() {
+  const [visible,setVisible] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   async function submit(event) {
@@ -35,14 +36,26 @@ function SignIn() {
     }
   }
   return <section className="panel staffLogin">
-    <KeyRound size={26}/>
+    <div className="keyBadge"><KeyRound size={23}/></div>
+    <div className="accessLabel">UKI · Kilinochchi</div>
     <h1>Staff sign in</h1>
-    {db ? <form className="form" onSubmit={submit}>
-      <Field label="Email" name="email" type="email" autoComplete="username" required/>
-      <Field label="Password" name="password" type="password" autoComplete="current-password" required/>
-      <button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+    <p>Manage your club schedule and sessions.</p>
+    <form className="form" onSubmit={db ? submit : e=>e.preventDefault()}>
+      <Field label="Email address" name="email" placeholder="Your staff email" type="email" autoComplete="username" disabled={!db} required/>
+      <div>
+        <label htmlFor="staffPass">Password</label>
+        <div className="secretField">
+          <input id="staffPass" name="password" placeholder="Your password" type={visible?'text':'password'} autoComplete="current-password" disabled={!db} required/>
+          <button type="button" disabled={!db} onClick={()=>setVisible(v=>!v)} aria-label={visible?'Hide password':'Show password'}>
+            {visible?<EyeOff size={19}/>:<Eye size={19}/>}
+          </button>
+        </div>
+      </div>
+      <button type="submit" disabled={!db||busy}>{busy ? 'Signing in…' : 'Sign in'} <ArrowRight size={17}/></button>
       {error && <p role="alert">{error}</p>}
-    </form> : <p>Staff sign-in is unavailable in this preview.</p>}
+      {!db && <small>Staff sign-in is unavailable in this preview.</small>}
+    </form>
+    <a href="#/">Back to schedule</a>
   </section>
 }
 

@@ -1,18 +1,105 @@
-.highlights{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-.focusDay{overflow-wrap:anywhere}
-.focusDay .signalArt{pointer-events:none}
-.focusDay .eyebrow{text-transform:uppercase}
-.focusDay .dayEntry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;position:relative;padding:14px 38px;background:#081e54db;border-top:1px solid #ffffff38}
-.focusDay .dayEntry:hover,.focusDay .dayEntry:focus-visible{background:#123d96;outline-offset:-4px}
-.dayEntry time{color:#a2f6ff;font-weight:700;white-space:nowrap}
-.dayEntry small{display:block;color:#d8e7ff}
-@media(max-width:760px){
-  .focusDay.hero .signalArt{inset:0 0 auto auto;height:72px;width:38%;opacity:1}
-  .focusDay .eyebrow{max-width:62%;min-height:32px;letter-spacing:1px}
-  .focusDay .dayEntry{padding:14px 18px;gap:10px;font-size:14px}
+/* Beach photo: https://images.unsplash.com/photo-1507525428034-b723cf961d3e */
+:root{--coast:linear-gradient(180deg,#04193796,#06224984 37%,#021b40c4 76%,#021734ed),url('/shore.webp') center 56% / cover;--ice:#90edff}
+#root>header{position:relative;z-index:5;margin:18px auto 0;width:min(1190px,94%);height:70px;padding:8px 12px 8px 18px;border:1px solid #b6e7ff40;background:#061b40ed;color:white;box-shadow:0 10px 40px #00153730;border-radius:46px;gap:14px;backdrop-filter:blur(20px)}
+#root>header:has(+main:is(.landing,.accessPage)){position:absolute;inset:0 0 auto;background:#031937c9}
+#root>header .brandGroup{gap:12px}
+#root>header .schoolLink{border:0;background:white;border-radius:30px;padding:5px 9px;display:flex}
+#root>header .schoolLink img{height:33px;width:49px}
+#root>header .brand{color:white;letter-spacing:-.4px;gap:8px;font-size:18px}
+#root>header .pulseLogo{width:34px;height:34px}
+#root>header nav{padding:4px;background:#ffffff08;border:1px solid #d7ecff25;border-radius:36px}
+#root>header nav a,#root>header .staff{border-radius:28px;color:#e2eeff;gap:8px;padding:10px 18px}
+#root>header nav a:is(.active,:hover){color:var(--ice);background:#589cff29;box-shadow:inset 0 0 0 1px #92d6ff4d;text-decoration:none}
+#root>header .staff,.featureActions a:first-child,.staffLogin .form button[type=submit]{color:#052350;background:linear-gradient(115deg,#a7f4ff,#75bdff);box-shadow:0 4px 22px #44c7ff30;border:0}
+#root>header .staff{padding:13px 22px}
+#root>header .staff:hover,.featureActions a:hover,.staffLogin button[type=submit]:hover{filter:brightness(1.1);transform:translateY(-2px)}
+main.landing{max-width:none;padding:0 0 42px}
+.landing>:not(.coast){width:min(1190px,92%);margin-inline:auto}
+.landing:not(:has(.coast)){padding-top:145px;text-align:center}
+.landing:has(.coast)>.notice{position:relative;top:0;margin:0 auto}
+.landing:has(.coast){display:flex;flex-direction:column}
+.coast{order:-1;display:grid;place-items:center;position:relative;min-height:100svh;background:var(--coast),#082651;color:white;text-align:center;padding:142px 9% 140px;isolation:isolate}
+.coast:before{position:absolute;inset:0;content:'';z-index:-1;background:radial-gradient(ellipse at center,#00245959,transparent 70%)}
+.featureCopy{min-width:0;width:100%;overflow-wrap:anywhere}
+.dayBadge,.accessLabel,.scrollClubs{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase}
+.dayBadge,.featureActions,.featureWhen,.featureWhen span,.featureActions a,.coast button,.keyBadge{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.dayBadge{padding:11px 20px;border-radius:32px;border:1px solid #c9e9ff66;background:#c4e7ff14;backdrop-filter:blur(12px)}
+.dayBadge svg,.featureWhen svg{color:var(--ice)}
+.coast h1,.staffLogin h1{font-family:Georgia,'Times New Roman',serif;color:white;letter-spacing:-.045em;font-weight:normal;line-height:1.03}
+.coast h1{font-size:clamp(52px,6.6vw,112px);max-width:1150px;text-wrap:balance;margin:25px auto 20px}
+.coast h1 em{font-style:normal;color:var(--ice);background:linear-gradient(100deg,#b6fcff,#72bdff);background-clip:text;-webkit-text-fill-color:transparent}
+.coast p{margin:0 auto 16px;color:#f0f8ff;font-size:clamp(18px,1.7vw,24px);white-space:pre-wrap}
+.featureWhen{display:flex;gap:12px 24px;flex-wrap:wrap;font-size:15px;color:white}
+.featureWhen span{gap:7px}
+.featureWhen svg{width:17px;flex:none}
+.featureActions{margin-top:34px;gap:14px;flex-wrap:wrap}
+.featureActions a{font-size:14px;font-weight:700;letter-spacing:.2px;border-radius:50px;padding:0 26px;min-height:52px;transition:.2s;background:#ffffff0f;border:1px solid #ffffff70;color:white;text-decoration:none}
+.coast button{padding:0;border:none;background:transparent;color:white}
+.coast .slidePrev,.coast .slideNext{width:48px;height:48px;background:#00143355;border:1px solid #ffffff54;position:absolute;top:50%;transform:translateY(-50%);border-radius:50%}
+.slidePrev{left:3%}.slideNext{right:3%}
+.coast button:hover{background:#90ceff38}
+.featureFoot{position:absolute;bottom:23px;width:100%}
+.slideTrack{display:flex;justify-content:center;flex-wrap:wrap}
+.slideTrack button{width:42px;height:32px;padding:4px}
+.slideTrack button:after{content:'';width:100%;height:5px;border-radius:9px;background:#ffffff52}
+.slideTrack button[aria-current]:after{background:var(--ice);box-shadow:0 0 12px #6fddff99}
+.coast .scrollClubs{margin:6px auto 0;font-size:10px;color:#d5ebff;padding:6px 12px;border-radius:16px}
+.accessPage{background:var(--coast),#082651;max-width:none;min-height:100svh;display:grid;place-items:center;padding:122px 18px 48px}
+.accessPage>.notice{display:none}
+.accessPage .staffLogin{width:min(100%,460px);min-width:0;margin:0;padding:36px 40px 30px;background:linear-gradient(136deg,#0c3260dc,#041934ed);color:white;border:1px solid #bce3ff59;box-shadow:0 28px 80px #000e2e55;border-radius:30px;text-align:center;backdrop-filter:blur(24px)}
+.keyBadge{width:50px;height:50px;border-radius:50%;background:#a2dfff1c;color:var(--ice);border:1px solid #c5f8ff54}
+.accessLabel{color:var(--ice);margin:15px 0 9px;letter-spacing:2px}
+.staffLogin h1{font-size:46px;margin:0}
+.staffLogin>p{color:#d0e2fa;font-size:14px;margin:12px auto 26px}
+.staffLogin .form{text-align:left;gap:17px}
+.staffLogin .form label{margin:0;gap:7px;color:white}
+.staffLogin .form input{border-radius:13px;border:1px solid #bbdeff5c;background:#ffffff0c;color:white;height:49px;padding:0 15px;font-size:16px;font-weight:400}
+.staffLogin input::placeholder{color:#c2d7ee}
+.secretField{position:relative;margin-top:7px}
+.staffLogin .secretField input{padding-right:48px}
+.staffLogin .secretField button{margin:0;background:none;color:#caeaff;border:0;position:absolute;right:2px;top:0;height:100%;padding:0 12px}
+.staffLogin .form button[type=submit]{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:28px;height:50px;font-weight:700;transition:.2s}
+.staffLogin [role=alert]{color:#ffdfd9;margin:0}
+.staffLogin>a{display:inline-block;color:#c3ebff;margin-top:22px;font-size:14px}
+@media(prefers-reduced-motion:no-preference){
+ .featureText,.staffLogin{animation:riseIn .48s ease-out}
+ @keyframes riseIn{from{opacity:0;transform:translateY(12px)}}
 }
-@media(min-width:761px){
-  .focusDay.hero{display:grid;grid-template-columns:minmax(0,1fr)}
-  .focusDay.hero .signalArt,.focusDay.hero .herobody{grid-area:1/1}
-  .focusDay.hero .herobody{width:62%}
+@media(max-width:1050px){
+ #root>header nav a,#root>header .staff{padding:10px 12px}
+ #root>header .brand{font-size:16px}
+ #root>header .staff span{display:none}
+ #root>header{gap:6px}
+}
+@media(max-width:760px){
+ #root>header{width:95%;height:62px;margin-top:12px;padding:6px 9px}
+ #root>header .mobile{color:white;background:transparent}
+ #root>header nav.open{background:#061d40;top:110%;border-radius:22px}
+ #root>header .schoolLink img{width:36px;height:27px}
+ #root>header .brandGroup{gap:6px}
+ #root>header .pulseLogo{width:26px;height:26px}
+ #root>header .brand{font-size:15px;gap:5px}
+ #root>header nav a{font-size:13px;padding:10px 7px}
+ .coast{padding:122px 18px 136px}
+ .coast h1{font-size:clamp(39px,10vw,62px)}
+ .coast .slidePrev,.coast .slideNext{top:auto;bottom:65px;transform:none;width:39px;height:39px;z-index:1}
+ .slidePrev{left:6%}.slideNext{right:6%}
+ .slideTrack{max-width:60%;margin:auto}.slideTrack button{width:20%;max-width:38px}
+ .featureWhen{gap:8px 14px;font-size:14px}
+ .featureActions{gap:8px;margin-top:24px}
+ .featureActions a{font-size:13px;padding:0 14px;min-height:46px}
+ .accessPage{padding-top:100px}
+ .accessPage .staffLogin{padding:25px 20px}
+}
+@media(max-width:390px){
+ #root>header .brand strong{max-width:82px;white-space:normal;line-height:1.05}
+ #root>header nav a svg{display:none}
+}
+.staffLogin form small{color:#dae9ff}
+.dayChoices{display:inline-flex;gap:4px;padding:4px;background:#041b4099;border:1px solid #ffffff52;border-radius:32px}
+.coast .dayChoices button{font-size:14px;border-radius:24px;padding:10px 22px}
+.coast .dayChoices button[aria-pressed=true]{color:#04204b;background:var(--ice);font-weight:bold}
+@media(prefers-reduced-motion:no-preference){
+ .dayBadge svg{animation:radioBeat 2s ease-in-out infinite}
+ @keyframes radioBeat{50%{transform:scale(1.18);filter:drop-shadow(0 0 5px #b2f6ff)}}
 }
