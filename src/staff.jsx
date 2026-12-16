@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react'
-import {FileSpreadsheet, KeyRound, CalendarDays, Users, LogOut, Eye, EyeOff, ArrowRight, ChevronLeft} from 'lucide-react'
+import {FileSpreadsheet, KeyRound, LogOut, Eye, EyeOff, ArrowRight, ChevronLeft} from 'lucide-react'
 import {PulseLogo} from './Pulse'
 import Orators from './Orators'
 import WebIntro from './WebIntro'
@@ -42,11 +42,6 @@ function SignIn() {
       <div className="accessIntro">
         <div className="accessLabel">UKI · Kilinochchi</div>
         <h2>Your clubs.<br/>One <em>schedule.</em></h2>
-        <p>Keep students up to date on what’s happening at UKI.</p>
-      </div>
-      <div className="accessFeatures">
-        <div><CalendarDays/><span><b>Club calendar</b>Plan sessions, times and venues.</span></div>
-        <div><Users/><span><b>Session roles</b>Assign presenters and check the roster.</span></div>
       </div>
       <div className="accessBase">Pulse of UKI Clubs <a href="#/calendar">View calendar →</a></div>
     </div>
@@ -66,7 +61,7 @@ function SignIn() {
           </button>
         </div>
       </div>
-      <button type="submit" disabled={!db||busy}>{busy ? 'Signing in…' : 'Sign in'} <ArrowRight size={17}/></button>
+      <button type="submit" disabled={!db||busy}>{busy ? 'Signing in…' : 'Sign in'} <ArrowRight size={20}/></button>
       {error && <p role="alert">{error}</p>}
       {!db && <small>Preview only. Try the eye icon with the sample password.</small>}
     </form>

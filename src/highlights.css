@@ -58,18 +58,14 @@
 #root>header:has(+main.accessPage),.accessPage+footer,.accessPage>.notice{display:none}
 .accessPage{max-width:none;background:radial-gradient(ellipse at 26% 60%,#cde3fb,transparent 60%),#f0f6ff;min-height:100svh;display:grid;place-items:center;padding:36px 24px}
 .accessPage .staffLogin{width:min(1030px,100%);min-width:0;max-width:none;display:grid;grid-template-columns:46% 54%;padding:0;margin:0;overflow:hidden;border:0;border-radius:30px;box-shadow:0 25px 80px #04265e25}
-.accessStory{padding:44px 40px;display:flex;flex-direction:column;justify-content:space-between;gap:48px;color:white;background:radial-gradient(ellipse at 0 22%,#237ab877,transparent 50%),linear-gradient(145deg,#061936,#0c3577 60%,#0b52a4)}
-.accessTop,.accessBase,.accessFeatures>div,.accessForm>a{display:flex;align-items:center;gap:12px}
+.accessStory{padding:44px 40px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;color:white;background:linear-gradient(#021639bf,transparent 26%,transparent 56%,#041d49e6 82%,#031737),url(/uki-campus.webp) center/cover #0c3577}
+.accessTop,.accessBase,.accessForm>a{display:flex;align-items:center;gap:12px}
 .accessTop strong{letter-spacing:.2px;font-size:18px}
 .accessTop span{margin-left:auto;border:1px solid #ffffff42;border-radius:26px;padding:6px 12px;letter-spacing:1.8px;font-size:10px;font-weight:700;text-transform:uppercase}
 .accessLabel,.accessBase a{color:var(--ice)}
-.accessStory h2{font:normal clamp(42px,4.8vw,64px)/1 Georgia,serif;letter-spacing:-.045em;margin:20px 0}
+.accessStory h2{font:normal clamp(36px,3.6vw,48px)/1 Georgia,serif;letter-spacing:-.045em;margin:10px 0 0}
+.accessIntro{margin-top:auto}
 .accessStory em{font-style:normal;color:var(--ice)}
-.accessIntro p{color:#e1efff;line-height:1.75;margin:0;max-width:340px}
-.accessFeatures>div{padding:15px;border-radius:15px;border:1px solid #c0e4ff30;background:#ceeaff0d;font-size:13px;color:#d4eaff}
-.accessFeatures>div+div{margin-top:12px}
-.accessFeatures svg{width:22px;flex:none;color:var(--ice)}
-.accessFeatures b{display:block;color:white;font-size:14px}
 .accessBase{padding-top:22px;border-top:1px solid #cee6ff42;justify-content:space-between;font-size:13px}
 .accessForm{align-self:center;min-width:0;padding:50px clamp(30px,4vw,58px)}
 .accessForm>a{width:fit-content;gap:4px;font-size:13px;font-weight:600;margin-bottom:32px}
@@ -82,7 +78,7 @@
 .secretField{position:relative;margin-top:7px}
 .accessForm .secretField input{padding-right:50px}
 .accessForm .secretField button{position:absolute;right:2px;top:0;height:100%;background:none;color:#456083;border:0;margin:0;padding:0 14px}
-.accessForm .form button[type=submit]{background:#103e97;border:0;color:white;margin:0;border-radius:28px;display:flex;gap:12px;align-items:center;justify-content:center;height:52px;font-weight:650}
+.accessForm .form button[type=submit]{position:relative;background:linear-gradient(112deg,#103791,#1863ed);box-shadow:0 8px 18px #1655d22e;border:0;color:white;margin:0;border-radius:15px;display:flex;gap:12px;align-items:center;justify-content:center;height:52px;font-weight:650}
 .accessForm small{display:block;text-align:center;color:#526583}
 .accessForm>small{margin-top:24px}
 .accessForm [role=alert]{color:#ab2131;margin:0}
@@ -90,11 +86,11 @@
 @media(max-width:740px){
  .accessPage{padding:20px 14px}
  .accessPage .staffLogin{grid-template-columns:100%;max-width:470px;border-radius:23px}
- .accessStory{padding:20px 22px}
+ .accessStory{padding:10px 18px;min-height:clamp(195px,60vw,265px);background-position:center 54%;background-image:linear-gradient(#021639c9,transparent 46%),url(/uki-campus.webp)}
  .accessTop span{display:block;font-size:9px;padding:5px 8px;letter-spacing:1px}
  .accessTop strong{font-size:15px}
  .accessTop svg{width:32px}
- .accessIntro,.accessFeatures,.accessBase{display:none}
+ .accessIntro,.accessBase{display:none}
  .accessForm{padding:25px 22px}
  .accessForm>a{margin-bottom:22px}
 }
@@ -102,3 +98,14 @@
 .accessTop .pulseLogoWave{stroke:#9df7ff}
 .accessForm .secretField button:hover{color:#1253d6}
 .highlights + .heading{margin-top:30px}
+
+.accessForm .form button[type=submit] svg{position:absolute;right:9px;width:34px;height:34px;padding:7px;border-radius:11px;background:#c4f6ff;color:#093b9c}
+.accessForm .form button[type=submit]:disabled{opacity:.8}
+@media(min-width:761px){
+ #root>header .staff{border:0;border-radius:24px;background:linear-gradient(110deg,#0b3082,#175de4);color:white;box-shadow:0 5px 14px #154ec626;padding:7px 17px 7px 8px}
+ #root>header .staff svg{padding:7px;width:30px;height:30px;border-radius:50%;color:#bdf5ff;background:#ffffff21}
+}
+@media(prefers-reduced-motion:no-preference){
+ .accessForm button[type=submit] svg{transition:transform .2s}
+ .accessForm button[type=submit]:enabled:hover svg{transform:translateX(3px)}
+}
