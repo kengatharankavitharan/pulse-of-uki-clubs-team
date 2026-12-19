@@ -1,12 +1,13 @@
 import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
-import {LayoutGrid,CalendarDays,Layers3,LockKeyhole,Menu,X,ChevronLeft,ChevronRight,UserRound} from 'lucide-react'
+import {LayoutGrid,CalendarDays,Layers3,LockKeyhole,Menu,X,ChevronRight,UserRound} from 'lucide-react'
 import {db,today,shift,dateLabel,hour,clubs,demoActs,demoSessions} from './data'
 import {useClubSchedules} from './ClubSheet'
 import Staff from './staff'
 import {PulseLogo} from './Pulse'
 import {ClubCards, ClubPage, ClubsDirectory, SessionBack} from './ClubPages'
 import {calendarLink, validMonth} from './ClubSchedule'
+import CampusCalendar, {calendarReturnLink, MiniCalendar} from './Calendar'
 import {PublicOratorRoles} from './Orators'
 import {sessionEnd} from './visibility.mjs'
 import {TechTalkDetails, isTechTalk, isRePresentation} from './TechTalk'
@@ -71,15 +72,11 @@ for (const session of active) {
   if (club && session.status!=='cancelled' && !nextByClub.has(club)) nextByClub.set(club,session)
 }
 const directory = {nextByClub,titleOf:listingTitle}
-let day=params.get('date')||today();if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||isNaN(Date.parse(day)))day=today();let cc=params.get('club')||'',aa=params.get('activity')||'',view=params.get('view')||(window.innerWidth<650?'agenda':'month')
-function cal(change){let p=new URLSearchParams(params);for(let [k,v] of Object.entries(change))v?p.set(k,v):p.delete(k);location.hash='/calendar?'+p.toString()}
-function grid(d,items,mini=false){let first=d.slice(0,7)+'-01',offset=(new Date(first+'T12:00Z').getUTCDay()+6)%7;return <div key={d.slice(0,7)} className={'grid '+(mini?'mini':'')} >{['Mo','Tu','We','Th','Fr','Sa','Su'].map((x,i)=><small key={'h'+i}>{x}</small>)}{Array.from({length:42},(_,i)=>{let dt=shift(first,i-offset),events=items.filter(s=>s.day===dt);return <button key={dt} aria-label={dt+' · '+events.length+' sessions'} className={(dt.slice(0,7)!==d.slice(0,7)?'muted ':'')+(dt===d?'selected ':'')+(dt===today()?'today':'')} onClick={()=>cal({date:dt,view:mini?'month':view})}>{+dt.slice(-2)}{mini?<i className={events.length?'dot':''}/>:events.slice(0,2).map(s=><span key={s.id} className={'chip '+clubOf(s)}>{hour(s.start)} {isRePresentation(s)?'Tech Talk · RP':act(s)?.name}{s.presenter&&<b className="chipSpeaker">{s.presenter}</b>}</span>)}{!mini&&events.length>2&&<small>+{events.length-2} more</small>}</button>})}</div>}
-function calendar(){let filtered=active.filter(s=>(!cc||clubOf(s)===cc)&&(!aa||s.activity===aa)),first=day.slice(0,7)+'-01',move=n=>cal({date:n<0?shift(first,-1).slice(0,7)+'-01':shift(first,32).slice(0,7)+'-01'});return <><h1>Calendar</h1><div className="panel"><div className="toolbar"><select aria-label="Filter club" value={cc} onChange={e=>cal({club:e.target.value,activity:''})}><option value="">All clubs</option>{clubs.map(c=><option key={c[0]} value={c[0]}>{c[1]}</option>)}</select><select aria-label="Filter activity" value={aa} onChange={e=>cal({activity:e.target.value})}><option value="">All activities</option>{acts.filter(a=>!cc||a.club===cc).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select><button onClick={()=>cal({club:'',activity:''})}>Reset</button></div><div className="toolbar"><h2>{dateLabel(day,{month:'long',year:'numeric'})}</h2><button aria-label="Previous month" onClick={()=>move(-1)}><ChevronLeft/></button><button onClick={()=>cal({date:today()})}>Today</button><button aria-label="Next month" onClick={()=>move(1)}><ChevronRight/></button><select aria-label="Calendar view" value={view} onChange={e=>cal({view:e.target.value})}><option value="month">Month</option><option value="agenda">Agenda</option></select></div>{view==='month'&&grid(day,filtered)}<h3>{view==='month'?dateLabel(day,{weekday:'long',month:'long',day:'numeric'}):'Monthly agenda'}</h3>{agenda(filtered.filter(s=>view==='month'?s.day===day:s.day.startsWith(day.slice(0,7))))}</div></>}
 const weekStart=today(),weekEnd=shift(weekStart,6)
 function home(){return <><div className="intro"><div><div className="eyebrow">UKI · KILINOCHCHI</div><h1>Club schedule</h1></div><span className="datestamp"><CalendarDays size={16}/>{dateLabel(today(),{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span></div>
 <Highlights today={weekStart} items={active} title={listingTitle} club={s=>clubName(clubOf(s))}
   activity={s=>act(s)?.name} link={eventLink} next={next}/>
-<div className="heading"><h2>Explore clubs</h2><a href="#/clubs">All clubs</a></div><ClubCards {...directory}/><div className="columns"><section><div className="heading"><h2>Next 7 days</h2><a href="#/calendar">View calendar <ChevronRight size={15}/></a></div>{agenda(active.filter(s=>s.day>=weekStart&&s.day<=weekEnd))}</section><section className="calpanel"><div className="heading"><h3>{dateLabel(today(),{month:'long',year:'numeric'})}</h3><a href="#/calendar" aria-label="Open calendar"><CalendarDays size={19}/></a></div>{grid(today(),active,true)}</section></div></>}
+<div className="heading"><h2>Explore clubs</h2><a href="#/clubs">All clubs</a></div><ClubCards {...directory}/><div className="columns"><section><div className="heading"><h2>Next 7 days</h2><a href="#/calendar">View calendar <ChevronRight size={15}/></a></div>{agenda(active.filter(s=>s.day>=weekStart&&s.day<=weekEnd))}</section><section className="calpanel"><div className="heading"><h3>{dateLabel(today(),{month:'long',year:'numeric'})}</h3><a href="#/calendar" aria-label="Open calendar"><CalendarDays size={19}/></a></div><MiniCalendar day={weekStart} sessions={active}/></section></div></>}
 function clubPage() {
   const activity = page==='activity' ? acts.find(item=>item.id===id) : null
   const club = page==='club' ? id : activity?.club
@@ -92,7 +89,7 @@ function content(){
   if(loading)return <p>Loading schedule…</p>
   if(err)return <div role="alert">{err} <button onClick={reload}>Retry</button></div>
   if(!page)return home()
-  if(page==='calendar')return calendar()
+  if(page==='calendar')return <CampusCalendar sessions={active} activities={acts} {...{params,isRePresentation}} titleOf={listingTitle}/>
   if(page==='manage')return <Staff {...{user,acts,rows,reload}}/>
   if(page==='clubs')return <ClubsDirectory {...directory}/>
   if(page==='club'||page==='activity')return clubPage()
@@ -119,6 +116,7 @@ function content(){
       }
       const clubBack = !activity || params.get('from')==='club'
       const backPath = clubBack ? '#/club/'+club : '#/activity/'+session.activity
+      const fromCalendar = params.get('from')==='calendar'
       const backLabel=backQuery.get('view')==='reports'?'Back to session reports'
         : backQuery.get('view')==='rp'?'Back to re-presentations':'Back to '+(clubBack?clubName(club):activity.name)
       const fields=[
@@ -127,7 +125,8 @@ function content(){
         ['Venue',session.venue],['Presenters',session.presenter]
       ]
       return <section className="panel detail clubDetail" data-club={club}>
-        <SessionBack href={backPath+(backQuery.size?'?'+backQuery:'')} label={backLabel}/>
+        <SessionBack href={fromCalendar?calendarReturnLink(params):backPath+(backQuery.size?'?'+backQuery:'')}
+          label={fromCalendar?'Back to calendar':backLabel}/>
         <div className="clubDetailHeading">
           <Mark club={club}/>
           <div>

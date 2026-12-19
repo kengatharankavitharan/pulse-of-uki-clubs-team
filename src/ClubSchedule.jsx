@@ -5,14 +5,15 @@ import {dateLabel, hour, today} from './data'
 export const validMonth = value => /^\d{4}-(0[1-9]|1[0-2])$/.test(value || '')
 export const currentMonth = () => today().slice(0,7)
 export const timeRange = session => hour(session.start) + (session.finish ? ' – ' + hour(session.finish) : '')
-export const calendarLink = (club, activity, day) => {
-  const params = new URLSearchParams({club, view:'agenda'})
+export const calendarLink = (club, activity, day, view='agenda') => {
+  const params = new URLSearchParams({view})
+  if (club) params.set('club',club)
   if (activity) params.set('activity',activity)
   if (day) params.set('date',day)
   return '#/calendar?'+params
 }
 
-export function MonthToolbar({month, onChange}) {
+export function MonthToolbar({month, onChange, onToday}) {
   function move(offset) {
     const date = new Date(month+'-01T12:00:00Z')
     date.setUTCMonth(date.getUTCMonth()+offset)
@@ -26,7 +27,7 @@ export function MonthToolbar({month, onChange}) {
       <input aria-label="Choose month and year" type="month" value={month}
         onChange={event=>{if(validMonth(event.target.value)) onChange(event.target.value)}}/>
       <button type="button" aria-label="Next month" onClick={()=>move(1)}><ChevronRight size={18}/></button>
-      <button type="button" onClick={()=>onChange(currentMonth())}>This month</button>
+      <button type="button" onClick={onToday||(()=>onChange(currentMonth()))}>{onToday?'Today':'This month'}</button>
     </div>
   </div>
 }

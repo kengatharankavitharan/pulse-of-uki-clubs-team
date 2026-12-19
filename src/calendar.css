@@ -1,0 +1,147 @@
+.campusCalendar {display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.calendarBanner {
+  display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;
+  padding:clamp(1rem,3vw,1.85rem);border-radius:1.15rem;color:white;
+  background:radial-gradient(ellipse at 90% 120%,#325cd1 0%,transparent 60%),linear-gradient(110deg,#13264b,#193d86);
+}
+.calendarBanner h1 {margin:0 0 .25rem;font-size:clamp(2rem,3.7vw,2.65rem)}
+.calendarBanner p {color:#e3edff}
+.calendarViewOptions {
+  display:flex;gap:.25rem;padding:.22rem;border:1px solid #ffffff45;border-radius:.75rem;background:#10275675;
+}
+.calendarViewOptions button {
+  display:inline-flex;align-items:center;justify-content:center;gap:.37rem;min-height:38px;
+  color:white;font-size:.84rem;font-weight:700;border-color:transparent;border-radius:.57rem;background:transparent;
+}
+.calendarViewOptions [aria-pressed=true] {background:white;color:#193d86}
+.calendarViewOptions button:hover:not([aria-pressed=true]) {background:#ffffff25}
+
+.calendarFilters {
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.65rem;
+  padding:.63rem .75rem;border:1px solid var(--line);border-radius:.9rem;background:white;
+}
+.calendarClubFilters {display:flex;align-items:center;flex-wrap:wrap;gap:.37rem}
+.calendarClubFilters button {
+  display:inline-flex;align-items:center;gap:.37rem;min-height:39px;
+  border-radius:.55rem;border-color:transparent;padding:.38rem .54rem;
+  color:#405477;background:transparent;font-size:.82rem;font-weight:700;
+}
+.calendarClubFilters button[aria-pressed=true] {
+  color:var(--club-accent,#204eac);border-color:var(--club-line,#cbd9f3);background:var(--club-tint,#ecf3ff);
+}
+.calendarClubFilters button:hover {background:var(--club-tint,#ecf3ff)}
+.calendarClubDot {width:.5rem;height:.5rem;flex:none;border-radius:50%;background:var(--club-accent,#3561a6)}
+.calendarFilterCount {
+  display:grid;place-items:center;min-width:1.2rem;padding:.04rem .2rem;border-radius:.32rem;
+  background:#edf2fa;color:#42597c;font-size:.7rem;line-height:1.16;
+}
+.calendarClubFilters [aria-pressed=true] .calendarFilterCount {background:#fff;color:inherit}
+.calendarActivityFilter {display:flex;align-items:center;gap:.42rem;min-width:0;color:#476080}
+.calendarActivityFilter select {min-height:39px;min-width:0;max-width:100%;font-size:.83rem;font-weight:650}
+
+.calendarBody {min-width:0;border:1px solid var(--line);border-radius:1.05rem;background:#fff;box-shadow:0 8px 24px #11244a0a}
+.calendarToolbar {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3rem .85rem;
+  padding:.75rem .9rem;border-bottom:1px solid var(--line);
+}
+.calendarToolbar .clubMonthToolbar {flex:1 1 27rem;border:0;padding:0}
+.calendarToolbar .clubMonthToolbar h2 {margin-right:auto}
+.calendarMonthCount {
+  flex:none;padding:.3rem .51rem;border-radius:.5rem;background:#edf3ff;
+  color:#284c87;font-size:.78rem;font-weight:700;
+}
+.calendarMonthLayout {display:grid;grid-template-columns:minmax(0,1fr) minmax(15.6rem, .39fr);gap:.8rem;align-items:start;padding:.9rem}
+.calendarMonthGrid {
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;
+  min-width:0;background:#dce5f2;border:1px solid #dce5f2;border-radius:.75rem;overflow:hidden;
+}
+.calendarWeekday {
+  display:grid;place-items:center;padding:.43rem .1rem;color:#455d83;background:#f3f7fd;
+  font-size:.74rem;font-weight:750;
+}
+.calendarDay {
+  display:flex;flex-direction:column;align-items:stretch;gap:.33rem;min-width:0;min-height:5.35rem;
+  padding:.34rem .32rem .35rem;background:#fff;border:0;border-radius:0;color:var(--ink);text-align:left;
+}
+.calendarDay:hover {background:#f5f9ff}
+.calendarDay[data-outside] {color:#647b9b;background:#f5f8fc}
+.calendarDay[aria-pressed=true] {background:#eaf2ff;box-shadow:inset 0 0 0 2px #3973df}
+.calendarDay:focus-visible {outline:0;box-shadow:inset 0 0 0 3px #2055d6}
+.calendarDayTop {display:flex;align-items:center;justify-content:space-between;gap:.1rem}
+.calendarDayTop time {
+  display:grid;place-items:center;min-width:1.34rem;min-height:1.34rem;border-radius:.38rem;
+  font-size:.8rem;font-weight:750;
+}
+.calendarDay[data-today] .calendarDayTop time {background:#2257cc;color:#fff}
+.calendarDayCount {padding:0 .21rem;background:#edf2fa;color:#3d5a87;border-radius:.32rem;font-size:.65rem;font-weight:750}
+.calendarDaySessions {display:grid;gap:.21rem;min-width:0}
+.calendarDaySession {
+  display:grid;gap:.08rem;min-width:0;padding:.22rem .26rem;
+  border-inline-start:2px solid var(--club-accent,#1e58b2);border-radius:.28rem;
+  background:var(--club-tint,#edf3fd);color:var(--club-accent,#214f96);
+}
+.calendarDaySession[data-cancelled] {border-color:#bd3854;background:#fff1f3;color:#90253d}
+.calendarDayTime,.calendarDayActivity,.calendarDayPresenter,.calendarDayMore {
+  overflow:hidden;text-overflow:ellipsis;font-size:.66rem;line-height:1.22;white-space:nowrap;
+}
+.calendarDayPresenter {
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  white-space:normal;overflow-wrap:anywhere;font-weight:650;
+}
+.calendarDayMore {padding-inline:.18rem;font-weight:650;color:#465e83}
+
+.calendarDayPanel {
+  display:grid;gap:.66rem;min-width:0;padding:.67rem;border-radius:.75rem;border:1px solid #dce5f2;
+  background:#f6f9fe;scroll-margin-top:1rem;
+}
+.calendarDayPanelTitle {
+  display:flex;align-items:flex-start;gap:.48rem;padding:.17rem .1rem .1rem;color:#284c87;
+}
+.calendarDayPanelTitle svg {flex:none;margin-top:.13rem}
+.calendarDayPanelTitle h2 {margin:0;color:var(--ink);font-size:1.02rem;letter-spacing:-.025em}
+.calendarDayPanelTitle p {font-size:.78rem;color:var(--muted)}
+.calendarSession {min-width:0}
+.calendarSelectedSession .clubSessionCard {grid-template-columns:minmax(0,1fr);gap:.45rem;border-inline-start:3px solid var(--club-accent,#658add)}
+.calendarSelectedSession .clubSessionDate {display:none}
+.calendarSelectedSession .clubSessionActions {grid-column:1;justify-content:flex-start}
+.calendarDayPanel .clubScheduleEmpty {padding:.85rem .55rem;font-size:.87rem;background:#fff}
+.calendarAgenda {display:grid;gap:1rem;max-width:920px;margin:auto;padding:.85rem .9rem 1rem}
+.calendarAgendaGroup {display:grid;gap:.42rem;min-width:0}
+.calendarAgendaHeading {
+  display:flex;align-items:center;justify-content:space-between;gap:.45rem;
+  padding:.18rem 0;color:var(--muted);border-bottom:1px solid var(--line);
+}
+.calendarAgendaHeading h3 {margin:0;font-size:1rem;color:var(--ink);letter-spacing:-.01em}
+.calendarAgendaHeading span {font-size:.79rem}
+.calendarAgendaGroup[data-selected] .calendarAgendaHeading {border-bottom-color:#a4bce7}
+.calendarAgendaGroup[data-selected] .calendarAgendaHeading h3 {color:#1c4aa6}
+
+@media(max-width:860px){
+  .calendarMonthLayout {grid-template-columns:minmax(0,1fr)}
+  .calendarDayPanel {scroll-margin-top:4.8rem}
+}
+@media(max-width:650px){
+  .campusCalendar {gap:.62rem}
+  .calendarBanner {align-items:flex-start;flex-wrap:wrap;gap:.65rem}
+  .calendarFilterCount {display:none}
+  .calendarFilters {padding:.45rem .53rem;gap:.45rem}
+  .calendarClubFilters {gap:.18rem}
+  .calendarClubFilters button {padding-inline:.4rem}
+  .calendarToolbar {padding:.55rem .62rem}
+  .calendarToolbar .clubMonthToolbar {flex-basis:100%}
+  .calendarMonthLayout,.calendarAgenda {padding:.58rem}
+  .calendarWeekday {font-size:.68rem}
+  .calendarDay {min-height:3.12rem;padding:.18rem .14rem;gap:.2rem}
+  .calendarDayTop {justify-content:center}
+  .calendarDayTop time {min-width:1.15rem;min-height:1.15rem;font-size:.75rem}
+  .calendarDayCount {padding:0 .1rem;font-size:.57rem}
+  .calendarDaySessions {display:flex;justify-content:center;align-items:center;gap:.16rem;min-height:.42rem}
+  .calendarDaySession {width:.34rem;height:.34rem;border:0;border-radius:50%;background:var(--club-accent,#3561a6);padding:0}
+  .calendarDaySession[data-cancelled] {background:#bd3854}
+  .calendarDaySession>*,.calendarDayMore {display:none}
+}
+@media(max-width:360px){
+  .calendarToolbar .clubMonthControls {gap:.18rem}
+  .calendarToolbar .clubMonthControls button,.calendarToolbar .clubMonthControls input {padding-inline:.38rem}
+  .calendarDayCount {display:none}
+}
