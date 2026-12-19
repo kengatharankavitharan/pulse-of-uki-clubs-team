@@ -3,6 +3,7 @@ import React, {useEffect, useState} from 'react'
 import {CalendarPlus, Plus, Trash2} from 'lucide-react'
 import {db, dateLabel, hour, today} from './data'
 import {sessionEnd} from './visibility.mjs'
+import {ScheduleEmpty, SessionCard} from './ClubSchedule'
 
 const blankRole = {name:'',role:''}
 const roleLabels = ['Toastmaster','General Evaluator','Prepared Speaker 1','Prepared Speaker 2','Evaluator 1','Evaluator 2','Table Topics Master','Round Robin Master','Timer','Ah-Counter','Grammarian','Member']
@@ -111,9 +112,9 @@ export default function Orators({sessions, run, reload, busy}) {
 
   return <section className="panel staffWorkspace oratorsWorkspace">
     <div className="heading"><h2>Orators sessions</h2>
-      {!edit && view==='sessions' && <button className="primary" onClick={()=>open(null)}><CalendarPlus size={17}/> Add to calendar</button>}
+      {!edit && view==='sessions' && <button className="primary" onClick={()=>open(null)}><CalendarPlus size={17}/> New session</button>}
     </div>
-    {!edit && <div className="staffActions oratorViews" aria-label="Orators session views">
+    {!edit && <div className="clubViewOptions" role="group" aria-label="Orators session views">
       <button aria-pressed={view==='sessions'} onClick={()=>{setView('sessions');setReportId(null)}}>Sessions</button>
       <button aria-pressed={view==='reports'} onClick={()=>setView('reports')}>Session Reports</button>
       <button disabled={busy} aria-pressed={view==='import'} onClick={()=>{setView('import');setReportId(null)}}>Import tracker</button>
@@ -121,17 +122,16 @@ export default function Orators({sessions, run, reload, busy}) {
     {!edit && view==='reports' && report && <OratorReport session={report}
       detail={details.find(row=>row.session===report.id)} onBack={()=>setReportId(null)}/>}
     {!edit && view==='import' && <TrackerImport {...{usedNumbers,sessions,busy,run,refresh,reload}}/>}
-    {!edit && view!=='import' && !report && (visible.length ? <ul className="accessList">
-      {visible.map(session=><li key={session.id}>
-        <div><strong>{session.title}</strong><small>{dateLabel(session.day,{day:'numeric',month:'short',year:'numeric'})} · {hour(session.start)}{session.status==='cancelled'?' · Cancelled':''}</small></div>
-        <div className="oratorRowActions">
+    {!edit && view!=='import' && !report && (visible.length ? <div className="clubSessionList">
+      {visible.map(session=><SessionCard key={session.id} session={session}
+        badge={session.status==='cancelled'?'Cancelled':view==='reports'?'Finished':null}
+        actions={<>
           {view==='reports'
-            ? <button onClick={()=>setReportId(session.id)}>View report</button>
-            : <button onClick={()=>open(session)}>Edit session</button>}
-          <button disabled={busy} onClick={()=>deleteSession(session)}><Trash2 size={16}/> Delete</button>
-        </div>
-      </li>)}
-    </ul> : <p>{view==='reports'?'No ended sessions yet.':'No upcoming or ongoing Orators sessions.'}</p>)}
+            ? <button type="button" onClick={()=>setReportId(session.id)}>View report</button>
+            : <button type="button" disabled={busy} onClick={()=>open(session)}>Edit session</button>}
+          <button type="button" className="clubDelete" disabled={busy} onClick={()=>deleteSession(session)}><Trash2 size={16}/> Delete</button>
+        </>}/>)}
+    </div> : <ScheduleEmpty title={view==='reports'?'No ended sessions yet.':'No upcoming or ongoing Orators sessions.'}/>)}
     {edit && <form className="oratorsForm" key={current?.id||'new'} onSubmit={save}>
       <div className="oratorsSummary form">
         <label>Session number<input type="number" name="number" min="1" max="999999" defaultValue={edit.detail?.session_number||next} required/></label>
@@ -149,8 +149,8 @@ export default function Orators({sessions, run, reload, busy}) {
         <thead><tr>{['No.','Student Name','Planned Role'].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{roles.map((row,i)=><tr key={i}>
           <td>{i+1}</td>
-          <td><input aria-label={'Student name '+(i+1)} value={row.name} onChange={e=>changeRole(i,'name',e.target.value)}/></td>
-          <td><input aria-label={'Planned role '+(i+1)} list="orators-role-options" value={row.role} onChange={e=>changeRole(i,'role',e.target.value)}/></td>
+          <td><span aria-hidden="true" className="oratorRoleFieldLabel">Student name</span><input aria-label={'Student name '+(i+1)} value={row.name} onChange={e=>changeRole(i,'name',e.target.value)}/></td>
+          <td><span aria-hidden="true" className="oratorRoleFieldLabel">Planned role</span><input aria-label={'Planned role '+(i+1)} list="orators-role-options" value={row.role} onChange={e=>changeRole(i,'role',e.target.value)}/></td>
         </tr>)}</tbody>
       </table></div>}
       <div className="toolbar"><button className="primary" disabled={busy}>{current?'Save changes':'Publish to calendar'}</button><button type="button" disabled={busy} onClick={()=>setEdit(null)}>Back to sessions</button></div>

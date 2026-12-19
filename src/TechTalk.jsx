@@ -1,7 +1,8 @@
 import React, {useCallback, useEffect, useState} from 'react'
-import {CalendarDays, ChevronLeft, ChevronRight, FileText, Plus, RefreshCw, UserRound} from 'lucide-react'
-import {db, dateLabel, hour, today} from './data'
+import {FileText, Plus, RefreshCw} from 'lucide-react'
+import {db, dateLabel, today} from './data'
 import {sessionEnd} from './visibility.mjs'
+import {MonthToolbar, ScheduleEmpty, SessionCard, timeRange, validMonth} from './ClubSchedule'
 import './tech-talk.css'
 
 const views = {schedule:'Schedule', rp:'Re-Presentations', reports:'Session Reports'}
@@ -15,7 +16,6 @@ export const isRePresentation = row => row.external_id?.startsWith('tech-rp-')
 const numberOf = session => Number(/^tech-talk-(\d+)$/.exec(session?.external_id || '')?.[1]) || ''
 const publicTitle = session => isRePresentation(session)
   ? 'Tech Talk · Re-presentation' : numberOf(session) ? 'Tech Talk · Session '+numberOf(session) : 'Tech Talk'
-const timeRange = session => hour(session.start) + (session.finish ? ' – ' + hour(session.finish) : '')
 const monthOf = date => (date || today()).slice(0,7)
 const byDay = (a,b) => (a.day + a.start).localeCompare(b.day + b.start)
 const newPresenter = () => ({key:crypto.randomUUID(), name:'', topic:'', resource_url:'', status:'upcoming'})
@@ -72,43 +72,15 @@ export function TechTalkDetails({session, now}) {
   </div>
 }
 
-function MonthPicker({month,setMonth}) {
-  function move(offset) {
-    const date = new Date(month+'-01T12:00:00Z')
-    date.setUTCMonth(date.getUTCMonth()+offset)
-    setMonth(date.toISOString().slice(0,7))
-  }
-  return <div className="tt-month">
-    <button type="button" aria-label="Previous month" onClick={()=>move(-1)}><ChevronLeft size={19}/></button>
-    <label><span className="tt-sr-only">Choose month and year</span>
-      <input type="month" value={month} min="2000-01" max="2099-12" onChange={e=>/^\d{4}-(0[1-9]|1[0-2])$/.test(e.target.value) && setMonth(e.target.value)}/>
-    </label>
-    <button type="button" aria-label="Next month" onClick={()=>move(1)}><ChevronRight size={19}/></button>
-    <button type="button" onClick={()=>setMonth(monthOf())}>This month</button>
-  </div>
-}
-
-function TalkCard({session, staff, busy, onEdit}) {
-  return <article className="tt-card">
-    <div className="tt-day">
-      <small>{dateLabel(session.day,{weekday:'short'})}</small>
-      <strong>{Number(session.day.slice(-2))}</strong>
-      <small>{dateLabel(session.day,{month:'short'})}</small>
-    </div>
-    <div className="tt-card-copy">
-      <strong>{staff && isRePresentation(session) ? session.title : publicTitle(session)}</strong>
-      {session.presenter && <div className="tt-speaker"><UserRound size={16}/><span>{session.presenter}</span></div>}
-      <small>{timeRange(session)}{session.venue && ' · '+session.venue}</small>
-    </div>
-    <div className="tt-card-actions">
-      {isRePresentation(session) && <span className="tt-badge tt-re_presentation">RP</span>}
-      {staff && !session.published && <span className="tt-badge">Draft</span>}
-      {staff && session.status === 'cancelled' && <span className="tt-badge tt-absent">Cancelled</span>}
-      {(!staff || session.published && session.status !== 'cancelled') &&
-        <a className="button" href={'#/session/'+session.id}>View details</a>}
-      {staff && onEdit && <button type="button" disabled={busy} onClick={onEdit}>Edit</button>}
-    </div>
-  </article>
+function TalkCard({session, staff, busy, onEdit, view, month}) {
+  const rp = isRePresentation(session)
+  const link = '#/session/'+session.id+'?'+new URLSearchParams({view,month})
+  const badge = session.status==='cancelled' ? 'Cancelled' : !session.published ? 'Draft' : rp ? 'RP' : null
+  return <SessionCard session={session} title={staff&&rp?session.title:publicTitle(session)} badge={badge}
+    href={staff?null:link} preview={view==='reports'} actions={staff&&<>
+      {session.published && session.status!=='cancelled' && <a className="button" href={link}>View details</a>}
+      {onEdit && <button type="button" disabled={busy} onClick={onEdit}>Edit</button>}
+    </>}/>
 }
 
 function Field({label, ...props}) {
@@ -240,10 +212,11 @@ function ImportSnapshot({run,busy,refresh}) {
   </details>
 }
 
-export default function TechTalk({activity, sessions, now=Date.now(), run, reload, busy=false}) {
+export default function TechTalk({activity, sessions, now=Date.now(), run, reload, busy=false, publicView, publicMonth, publicUrl}) {
   const staff = Boolean(run)
-  const [view,setView] = useState('schedule')
-  const [month,setMonth] = useState(monthOf)
+  const [staffView,setView] = useState('schedule')
+  const [staffMonth,setMonth] = useState(monthOf)
+  const view = staff ? staffView : publicView==='rp'||publicView==='reports' ? publicView : 'schedule'
   const [editor,setEditor] = useState(null)
   const [data,setData] = useState(null)
   const [error,setError] = useState('')
@@ -284,13 +257,16 @@ export default function TechTalk({activity, sessions, now=Date.now(), run, reloa
   const rpIds = new Set(queue.map(entry=>entry.presenter_id))
   const nextNumber = Math.max(0,...sessions.map(s=>numberOf(s)||0))+1
   const calendarById = new Map(sessions.map(s=>[s.id,s]))
-  const visible = sessions.filter(s=>s.day.startsWith(month)&& (staff || s.published && s.status!=='cancelled'))
   const ended = s => sessionEnd(s)<=now && s.status!=='cancelled'
-  const relevant = visible.filter(s=>{
+  const matching = sessions.filter(s=>{
+    if (!staff && (!s.published || s.status==='cancelled')) return false
     if (view==='reports') return ended(s)
     if (view==='rp') return isRePresentation(s)&&!ended(s)
     return !isRePresentation(s)&&!ended(s)
   }).sort(view==='reports'?(a,b)=>byDay(b,a):byDay)
+  const month = staff ? staffMonth : validMonth(publicMonth)?publicMonth:monthOf(matching[0]?.day)
+  const relevant = matching.filter(s=>s.day.startsWith(month))
+
   const queueRows = queue.flatMap(entry=>{
     const person = people.find(p=>p.id===entry.presenter_id)
     const calendar = calendarById.get(entry.calendar_session_id)
@@ -299,18 +275,20 @@ export default function TechTalk({activity, sessions, now=Date.now(), run, reloa
   }).sort((a,b)=>byDay(a.calendar||a.source,b.calendar||b.source))
 
   return <section className="tt-workspace">
-    <div className="tt-toolbar">
-      <div className="tt-tabs" role="group" aria-label="Tech Talk views">
-        {Object.entries(views).map(([key,label])=><button type="button" key={key} aria-pressed={view===key} disabled={busy}
-          onClick={()=>choose(key)}>{label}</button>)}
+    <div className="tt-toolbar clubScheduleNav">
+      <div className="clubViewOptions" role="group" aria-label="Tech Talk views">
+        {Object.entries(views).map(([key,label])=>staff
+          ? <button type="button" key={key} aria-pressed={view===key} disabled={busy}
+            onClick={()=>choose(key)}>{label}</button>
+          : <a key={key} aria-current={view===key?'page':undefined} href={publicUrl(key)}>{label}</a>)}
       </div>
       {staff && data && view==='schedule' && <button type="button" className="tt-primary" disabled={busy}
         onClick={()=>setEditor({type:'session'})}><Plus size={18}/> New session</button>}
     </div>
-    <div className="tt-toolbar tt-month-header">
-      <h2><CalendarDays size={21}/> {dateLabel(month+'-01',{month:'long',year:'numeric'})}</h2>
-      <MonthPicker {...{month,setMonth}}/>
-    </div>
+    <MonthToolbar month={month} onChange={value=>{
+      if(staff) setMonth(value)
+      else location.hash=publicUrl(view,value).slice(1)
+    }}/>
     {staff && error && <p role="alert">{error} <button type="button" disabled={busy} onClick={()=>run(refresh)}>Retry</button></p>}
     {staff && !data && !error && <p role="status">Loading Tech Talk workspace…</p>}
     {editor?.type==='session' && <SessionForm key={editor.session?.id||'new'} session={editor.session}
@@ -334,11 +312,13 @@ export default function TechTalk({activity, sessions, now=Date.now(), run, reloa
       </article>)}
       {!queueRows.length && <p className="tt-empty">No queued or scheduled re-presentations for this month.</p>}
     </div> : <div className="tt-list">
-      {relevant.map(session=><TalkCard key={session.id} {...{session,staff,busy}} onEdit={!staff?null:isRePresentation(session)
+      {relevant.map(session=><TalkCard key={session.id} {...{session,staff,busy,view,month}} onEdit={!staff?null:isRePresentation(session)
         ? ()=>{const match=queueRows.find(row=>row.calendar?.id===session.id); if(match) setEditor({type:'rp',entry:match.entry,presenter:match.person,calendar:session})}
         : ()=>setEditor({type:'session',session})}/>)}
-      {!relevant.length && <p className="tt-empty">{view==='reports'?'No finished sessions for this month.'
-        : view==='rp'?'No re-presentations scheduled for this month.':'No upcoming Tech Talk sessions for this month.'}</p>}
+      {!relevant.length && <ScheduleEmpty title={view==='reports'?'No finished sessions for this month.'
+        : view==='rp'?'No re-presentations scheduled for this month.':'No upcoming Tech Talk sessions for this month.'}
+        action={matching.length?'Go to '+(view==='reports'?'latest report':'next session'):null}
+        onAction={()=>{if(staff) setMonth(monthOf(matching[0].day)); else location.hash=publicUrl(view).slice(1)}}/>}
     </div>}
     {staff && data && view==='schedule' && <ImportSnapshot {...{run,busy,refresh}}/>}
   </section>
