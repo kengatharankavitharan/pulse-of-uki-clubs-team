@@ -3,6 +3,7 @@ import {FileSpreadsheet, KeyRound, LogOut, Eye, EyeOff, ArrowRight, ChevronLeft}
 import {PulseLogo} from './Pulse'
 import Orators from './Orators'
 import WebIntro from './WebIntro'
+import TechTalk, {isTechTalk} from './TechTalk'
 import TechXActivities from './TechXActivities'
 import {ClubSheet} from './ClubSheet'
 import {db, clubs} from './data'
@@ -172,7 +173,6 @@ function Dashboard({user, acts, rows, reload}) {
   const oratorsActivity = activities.find(row=>row.name==='Orators')
   const oratorsSessions = rows.filter(row=>oratorsActivity && row.activity===oratorsActivity.id)
   const webIntro = club?.[0] === 'tech' && activity?.name==='Web Intro'
-  const existingFeed = club?.[0] === 'tech' && activity?.name==='Tech Talk'
   async function ensureActivity() {
     if (activity) return activity
     const base = {name:club[1], club:club[0]}
@@ -198,7 +198,7 @@ function Dashboard({user, acts, rows, reload}) {
       {tab!=='access' && !orators && !tech && activities.length>1 && <label className="sessionPicker">Activity<select value={activity.id} onChange={event=>setActivity(event.target.value)}>
         {activities.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}
       </select></label>}
-      {tab==='sheet' && (!tech || activity) && (orators ? <Orators sessions={oratorsSessions} {...{run,reload,busy}}/> : webIntro ? <WebIntro activity={activity} sessions={rows.filter(row=>row.activity===activity.id)} {...{run,reload,busy}}/> : existingFeed ? <section className="panel"><h2>Google Sheet connected</h2><p>{activity.name} updates automatically from its existing schedule.</p></section>
+      {tab==='sheet' && (!tech || activity) && (orators ? <Orators sessions={oratorsSessions} {...{run,reload,busy}}/> : webIntro ? <WebIntro activity={activity} sessions={rows.filter(row=>row.activity===activity.id)} {...{run,reload,busy}}/> : isTechTalk(activity) ? <TechTalk activity={activity} sessions={rows.filter(row=>row.activity===activity.id)} {...{run,reload,busy}}/>
         : <ClubSheet key={activity?.id||club[0]} activity={activity||{name:club[1]}} {...{ensureActivity,run,reload,busy}}/>)}
       {tab==='access' && access.council && <Access {...access} {...{run,refresh,busy}}/>}
     </>}
