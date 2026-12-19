@@ -1,15 +1,15 @@
 import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
-import {LayoutGrid,CalendarDays,Layers3,LockKeyhole,Menu,X,ChevronLeft,ChevronRight,ArrowUpRight,UserRound} from 'lucide-react'
+import {LayoutGrid,CalendarDays,Layers3,LockKeyhole,Menu,X,ChevronLeft,ChevronRight,UserRound} from 'lucide-react'
 import {db,today,shift,dateLabel,hour,clubs,demoActs,demoSessions} from './data'
 import {useClubSchedules} from './ClubSheet'
 import Staff from './staff'
 import {PulseLogo} from './Pulse'
-import TechXActivities from './TechXActivities'
-import WebIntroReports from './WebIntroReports'
+import {ClubCards, ClubPage, ClubsDirectory, SessionBack} from './ClubPages'
+import {calendarLink, validMonth} from './ClubSchedule'
 import {PublicOratorRoles} from './Orators'
 import {sessionEnd} from './visibility.mjs'
-import TechTalk, {TechTalkDetails, isTechTalk, isRePresentation} from './TechTalk'
+import {TechTalkDetails, isTechTalk, isRePresentation} from './TechTalk'
 import './style.css'
 import './campus.css'
 import {Mark} from './ClubMotion'
@@ -65,7 +65,12 @@ function listingTitle(s){
   return number?'Tech Talk · Session '+Number(number):'Tech Talk'
 }
 function agenda(items){return items.length?items.map(s=><a className="event" key={s.id} href={eventLink(s)}><div className={'datebox '+clubOf(s)}><small>{dateLabel(s.day,{month:'short'})}</small><b>{s.day.slice(-2)}</b></div><div className="grow"><small className={'tag '+clubOf(s)}>{clubName(clubOf(s))}{act(s)?.name!==clubName(clubOf(s)) && ' · '+act(s)?.name}</small><strong>{listingTitle(s)}</strong>{s.presenter&&<div className="speakerLine"><UserRound size={17}/><span>{s.presenter}</span></div>}<small>{s.status!=='scheduled'&&s.status+' · '}{hour(s.start)}{s.venue&&' · '+s.venue}</small></div><ChevronRight size={16}/></a>):<p className="empty">No sessions scheduled.</p>}
-function tile(c){return <a className="tile" key={c[0]} href={'#/club/'+c[0]}><Mark club={c[0]}/><ArrowUpRight className="corner" size={17}/><strong>{c[1]}</strong><small>{c[2]}</small></a>}
+const nextByClub = new Map()
+for (const session of active) {
+  const club = clubOf(session)
+  if (club && session.status!=='cancelled' && !nextByClub.has(club)) nextByClub.set(club,session)
+}
+const directory = {nextByClub,titleOf:listingTitle}
 let day=params.get('date')||today();if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||isNaN(Date.parse(day)))day=today();let cc=params.get('club')||'',aa=params.get('activity')||'',view=params.get('view')||(window.innerWidth<650?'agenda':'month')
 function cal(change){let p=new URLSearchParams(params);for(let [k,v] of Object.entries(change))v?p.set(k,v):p.delete(k);location.hash='/calendar?'+p.toString()}
 function grid(d,items,mini=false){let first=d.slice(0,7)+'-01',offset=(new Date(first+'T12:00Z').getUTCDay()+6)%7;return <div key={d.slice(0,7)} className={'grid '+(mini?'mini':'')} >{['Mo','Tu','We','Th','Fr','Sa','Su'].map((x,i)=><small key={'h'+i}>{x}</small>)}{Array.from({length:42},(_,i)=>{let dt=shift(first,i-offset),events=items.filter(s=>s.day===dt);return <button key={dt} aria-label={dt+' · '+events.length+' sessions'} className={(dt.slice(0,7)!==d.slice(0,7)?'muted ':'')+(dt===d?'selected ':'')+(dt===today()?'today':'')} onClick={()=>cal({date:dt,view:mini?'month':view})}>{+dt.slice(-2)}{mini?<i className={events.length?'dot':''}/>:events.slice(0,2).map(s=><span key={s.id} className={'chip '+clubOf(s)}>{hour(s.start)} {isRePresentation(s)?'Tech Talk · RP':act(s)?.name}{s.presenter&&<b className="chipSpeaker">{s.presenter}</b>}</span>)}{!mini&&events.length>2&&<small>+{events.length-2} more</small>}</button>})}</div>}
@@ -74,36 +79,14 @@ const weekStart=today(),weekEnd=shift(weekStart,6)
 function home(){return <><div className="intro"><div><div className="eyebrow">UKI · KILINOCHCHI</div><h1>Club schedule</h1></div><span className="datestamp"><CalendarDays size={16}/>{dateLabel(today(),{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span></div>
 <Highlights today={weekStart} items={active} title={listingTitle} club={s=>clubName(clubOf(s))}
   activity={s=>act(s)?.name} link={eventLink} next={next}/>
-<div className="heading"><h2>Explore clubs</h2><a href="#/clubs">All clubs</a></div><div className="tiles">{clubs.map(tile)}</div><div className="columns"><section><div className="heading"><h2>Next 7 days</h2><a href="#/calendar">View calendar <ChevronRight size={15}/></a></div>{agenda(active.filter(s=>s.day>=weekStart&&s.day<=weekEnd))}</section><section className="calpanel"><div className="heading"><h3>{dateLabel(today(),{month:'long',year:'numeric'})}</h3><a href="#/calendar" aria-label="Open calendar"><CalendarDays size={19}/></a></div>{grid(today(),active,true)}</section></div></>}
+<div className="heading"><h2>Explore clubs</h2><a href="#/clubs">All clubs</a></div><ClubCards {...directory}/><div className="columns"><section><div className="heading"><h2>Next 7 days</h2><a href="#/calendar">View calendar <ChevronRight size={15}/></a></div>{agenda(active.filter(s=>s.day>=weekStart&&s.day<=weekEnd))}</section><section className="calpanel"><div className="heading"><h3>{dateLabel(today(),{month:'long',year:'numeric'})}</h3><a href="#/calendar" aria-label="Open calendar"><CalendarDays size={19}/></a></div>{grid(today(),active,true)}</section></div></>}
 function clubPage() {
   const activity = page==='activity' ? acts.find(item=>item.id===id) : null
   const club = page==='club' ? id : activity?.club
   if (!clubName(club)) return <p>Club or activity unavailable.</p>
   const options = acts.filter(item=>item.club===club)
-  const webIntro = club==='tech' && activity?.name==='Web Intro'
-  const reports = webIntro && params.get('view')==='reports'
-  const activityLink = '#/activity/'+activity?.id
-
-  return <>
-    <a href={activity?'#/club/'+club:'#/clubs'}>{activity?clubName(club):'Clubs'}</a>
-    <div className="clubTitle"><Mark club={club}/><h1>{activity?.name||clubName(club)}</h1></div>
-    {page==='club' && club==='tech' ? <TechXActivities options={options}/> : isTechTalk(activity)
-      ? <TechTalk activity={activity} sessions={rows.filter(row=>row.activity===activity.id&&row.published)} now={now}/> : <>
-      {page==='club' && <div className="toolbar">{options.map(item=><a className="button" key={item.id} href={'#/activity/'+item.id}>{item.name}</a>)}</div>}
-      {activity?.link && <a className="button" href={activity.link} target="_blank" rel="noreferrer">Open {activity.name} schedule</a>}
-      {webIntro && <div className="webIntroViews" role="navigation" aria-label="Web Intro views">
-        <a className="button" aria-current={!reports?'page':undefined} href={activityLink}>Upcoming sessions</a>
-        <a className="button" aria-current={reports?'page':undefined} href={activityLink+'?view=reports'}>Session Reports</a>
-      </div>}
-      {reports ? <section className="panel">
-        <h2>Session Reports</h2>
-        <WebIntroReports sessions={rows.filter(session=>session.published && session.activity===activity.id)} now={now}/>
-      </section> : <>
-        <h2>Upcoming sessions</h2>
-        {agenda(active.filter(session=>session.day>=today() && clubOf(session)===club && (!activity||session.activity===activity.id)))}
-      </>}
-    </>}
-  </>
+  const sessions = combined.filter(session=>session.published && clubOf(session)===club && (!activity || session.activity===activity.id))
+  return <ClubPage {...{club,activity,options,sessions,now,params}} titleOf={listingTitle} nameOfActivity={session=>act(session)?.name}/>
 }
 function content(){
   if(loading)return <p>Loading schedule…</p>
@@ -111,27 +94,51 @@ function content(){
   if(!page)return home()
   if(page==='calendar')return calendar()
   if(page==='manage')return <Staff {...{user,acts,rows,reload}}/>
-  if(page==='clubs')return <><h1>Clubs</h1><div className="tiles">{clubs.map(tile)}</div></>
+  if(page==='clubs')return <ClubsDirectory {...directory}/>
   if(page==='club'||page==='activity')return clubPage()
 
   if(page==='session'){
-    const session=active.find(s=>s.id===id||(/^sheet-web-intro-\d+$/.test(id)
-      && s.external_id===id.slice(6)&&clubOf(s)==='tech'&&act(s)?.name==='Web Intro'))
-      || rows.find(s=>s.activity===talk?.id&&s.published&&s.status!=='cancelled'
-        && (s.id===id||(/^sheet-tech-talk-\d+$/.test(id)&&s.external_id===id.slice(6))))
+    const matches = session => session.id===id
+      || (/^sheet-tech-talk-\d+$/.test(id) && isTechTalk(act(session)) && session.external_id===id.slice(6))
+      || (/^sheet-web-intro-\d+$/.test(id) && clubOf(session)==='tech' && act(session)?.name==='Web Intro'
+        && session.external_id===id.slice(6))
+    const session = active.find(matches) || combined.find(session=>session.published && matches(session)
+      && (isTechTalk(act(session))&&session.status!=='cancelled' || clubOf(session)==='tech'&&act(session)?.name==='Web Intro'))
     if(session){
       const club=clubOf(session), activity=act(session)
-      const status=isTechTalk(activity)&&sessionEnd(session)<=now ? 'finished' : session.status
+      const ended = sessionEnd(session)<=now
+      const status=session.status==='cancelled'?'cancelled':ended?'finished':session.status
+      const contextView=params.get('view')
+      const contextMonth=params.get('month')
+      const backQuery=new URLSearchParams()
+      if (contextView==='reports' || contextView==='rp') backQuery.set('view',contextView)
+      if (validMonth(contextMonth)) backQuery.set('month',contextMonth)
+      if (ended && !backQuery.has('view')) {
+        backQuery.set('view','reports')
+        backQuery.set('month',session.day.slice(0,7))
+      }
+      const clubBack = !activity || params.get('from')==='club'
+      const backPath = clubBack ? '#/club/'+club : '#/activity/'+session.activity
+      const backLabel=backQuery.get('view')==='reports'?'Back to session reports'
+        : backQuery.get('view')==='rp'?'Back to re-presentations':'Back to '+(clubBack?clubName(club):activity.name)
       const fields=[
         ['Date',dateLabel(session.day,{weekday:'long',year:'numeric',month:'long',day:'numeric'})],
         ['Time',hour(session.start)+(session.finish?' – '+hour(session.finish):'')+' (Sri Lanka)'],
         ['Venue',session.venue],['Presenters',session.presenter]
       ]
-      return <section className="panel detail">
-        <Mark club={club}/>
-        <p><a href={'#/club/'+club}>{clubName(club)}</a>{activity?.name!==clubName(club) &&
-          <> / <a href={'#/activity/'+session.activity}>{activity?.name}</a></>}</p>
-        <h1>{session.title}</h1><p className={'status '+status}>{status}</p>
+      return <section className="panel detail clubDetail" data-club={club}>
+        <SessionBack href={backPath+(backQuery.size?'?'+backQuery:'')} label={backLabel}/>
+        <div className="clubDetailHeading">
+          <Mark club={club}/>
+          <div>
+            <span>{clubName(club)}{activity?.name!==clubName(club)&&activity?.name?' / '+activity.name:''}</span>
+            <h1>{session.title}</h1>
+          </div>
+          <span className={'status '+status}>{status}</span>
+        </div>
+        {!ended && status!=='cancelled' && <a className="clubCalendarLink" href={calendarLink(club,session.activity,session.day)}>
+          <CalendarDays size={18} aria-hidden="true"/> Open calendar
+        </a>}
         <dl>{fields.filter(([,value])=>value).map(([key,value])=><React.Fragment key={key}>
           <dt>{key}</dt><dd>{value}</dd>
         </React.Fragment>)}</dl>
