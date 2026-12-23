@@ -17,7 +17,16 @@ Deploy `supabase/functions/provision-club-staff` as the `provision-club-staff` E
 
 Student Council can select a club in Manage > Club Presidents, then assign an existing account or create a president login. A president connects a student-viewable schedule tab from Manage > Connect Google Sheet. Scan the tab, confirm the date and time columns or defaults, and connect it to the calendar. The public website refreshes connected schedules automatically.
 
-Orators and Web Intro schedules are managed in the website. Apply the numbered SQL migrations after the base schema for Orators session roles and public calendar details.
+Orators, Web Intro and Tech Talk schedules are managed in the website. Apply the numbered SQL migrations after the base schema for Orators session roles and public calendar details.
+
+## Tech Talk setup
+
+1. Apply [the Tech Talk migration](supabase/migrations/20261219063311_native_tech_talk.sql) to the Supabase project used by the calendar.
+2. Sign in as a Tech X president or Student Council member. Open **Manage → Tech X → Tech Talk → Import previous schedule**, choose the private Tech Talk JSON export, check the counts, then select **Import schedule**. Use a preview deployment for this step before switching production. An import matches existing numbered sessions and skips sessions that already have managed presenters.
+3. Check the upcoming schedule and calendar, then select **Session Reports** and open a previous month to verify outcomes. Tech Talk reads its schedule from Supabase.
+4. Add or edit sessions under **Schedule**. Set a presenter's outcome to **Re-presentation** to add them to the queue. Assign a new topic in **Re-Presentations**, add a date and time, and publish to display it on the calendar. Finished sessions appear in **Session Reports**.
+
+The previous schedule export carries the existing 1:00–2:00 PM default for regular sessions and keeps undated re-presentations in the staff queue. Keep the export outside the public repository.
 
 ## Vercel
 Import the project folder into Vercel as a Vite project. Build command npm run build, output dist. Configure the two VITE_ environment variables before building. Add the production origin to Supabase Auth site settings. Share the production URL with students. Hash routes support direct links and page refreshes without extra server rewrites.
