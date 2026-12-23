@@ -2,8 +2,9 @@ import React, {useState} from 'react'
 import {Trash2} from 'lucide-react'
 import {dateLabel, hour} from './data'
 import {groupFinishedWebIntros} from './web-intro-reports.mjs'
+import {ScheduleEmpty, SessionCard} from './ClubSchedule'
 
-export const reportDateOptions = {day: 'numeric', month: 'short', year: 'numeric'}
+const reportDateOptions = {day: 'numeric', month: 'short', year: 'numeric'}
 
 export default function WebIntroReports({sessions, now, onDelete, busy}) {
   const [month, setMonth] = useState('')
@@ -14,7 +15,7 @@ export default function WebIntroReports({sessions, now, onDelete, busy}) {
   const monthlySessions = groups.get(selected) || []
   const report = monthlySessions.find(session => session.id === reportId)
 
-  if (!months.length) return <p className="empty">No ended Web Intro sessions yet.</p>
+  if (!months.length) return <ScheduleEmpty title="No ended Web Intro sessions yet."/>
 
   return <section className="webIntroReports" aria-label="Session Reports">
     <label className="sessionPicker">Report month
@@ -33,17 +34,12 @@ export default function WebIntroReports({sessions, now, onDelete, busy}) {
         {report.venue && <><dt>Venue</dt><dd>{report.venue}</dd></>}
         <dt>Status</dt><dd>{report.status === 'cancelled' ? 'Cancelled' : 'Ended'}</dd>
       </dl>
-    </section> : <ul className="accessList">
-      {monthlySessions.map(session => <li key={session.id}>
-        <div>
-          <strong>{session.title}</strong>
-          <small>{dateLabel(session.day, reportDateOptions)} · {hour(session.start)}{session.presenter && ' · ' + session.presenter}{session.status === 'cancelled' && ' · Cancelled'}</small>
-        </div>
-        <div className="oratorRowActions">
-          <button onClick={() => setReportId(session.id)}>View report</button>
-          {onDelete && <button className="reportDelete" disabled={busy} onClick={() => onDelete(session)}><Trash2 size={16}/> Delete</button>}
-        </div>
-      </li>)}
-    </ul>}
+    </section> : <div className="clubSessionList">
+      {monthlySessions.map(session=><SessionCard key={session.id} session={session}
+        badge={session.status==='cancelled'?'Cancelled':'Finished'} actions={<>
+          <button type="button" onClick={()=>setReportId(session.id)}>View report</button>
+          {onDelete && <button type="button" className="clubDelete" disabled={busy} onClick={()=>onDelete(session)}><Trash2 size={16}/> Delete</button>}
+        </>}/>)}
+    </div>}
   </section>
 }
