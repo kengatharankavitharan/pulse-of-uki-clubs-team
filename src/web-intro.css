@@ -1,0 +1,17 @@
+.webIntroManagerHeading {flex-wrap:wrap;gap:.6rem}
+.webIntroActions {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.webIntroActions>button,.webIntroActions>a {display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:42px}
+.webIntroEditor {width:100%;max-width:none;padding:1rem;border:1px solid var(--line);border-radius:.75rem;background:#f6f9ff}
+.webIntroEditor h3 {margin:0}
+.webIntroFields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem .9rem}
+.webIntroEditor .webIntroActions .button {background:#fff;color:var(--ink)}
+.webIntroSessionList {max-width:none}
+.webIntroSessionList>li {padding:.7rem .75rem;border:1px solid var(--line);border-radius:.65rem;margin-bottom:.5rem}
+.webIntroSessionList .webIntroStatus {display:inline-block;color:#244474;background:#edf3ff;border-radius:999px;margin-top:.3rem;padding:.14rem .48rem;font-size:.76rem;font-weight:700}
+.webIntroSessionList .reportDelete {color:#9c3030}
+.webIntroReportBack {display:inline-flex;align-items:center;gap:.4rem}
+@media(max-width:580px) {
+  .webIntroFields {grid-template-columns:minmax(0,1fr)}
+  .webIntroSessionList>li {align-items:flex-start;gap:.42rem}
+  .webIntroEditor {padding:.72rem}
+}
