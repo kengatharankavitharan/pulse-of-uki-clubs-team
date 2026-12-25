@@ -1,0 +1,207 @@
+[data-club=tech] {--club-accent:#136752;--club-tint:#e8f5ef;--club-line:#bdded2}
+[data-club=orators] {--club-accent:#643b9b;--club-tint:#f1eafa;--club-line:#d9c8ee}
+[data-club=story] {--club-accent:#984809;--club-tint:#fff1e3;--club-line:#edcfb2}
+[data-club=wellness] {--club-accent:#12637b;--club-tint:#e8f4fa;--club-line:#bddce9}
+
+.clubDirectory,.clubWorkspace {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:1.15rem;min-width:0}
+.clubDirectoryHero {
+  display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;min-height:170px;
+  padding:clamp(1.15rem,4vw,2.5rem);border-radius:1.3rem;color:white;
+  background:linear-gradient(95deg,#10244d 13%,#153e78ef 56%,#1b4166b8),url('/uki-campus.webp') center 49%/cover;
+}
+.clubDirectoryHero h1 {margin:0 0 .4rem}
+.clubDirectoryHero p {color:#e1edff;max-width:39ch}
+.clubDirectoryGrid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
+.clubDirectory .clubDirectoryGrid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.clubOverviewCard {
+  display:grid;align-content:start;gap:.8rem;color:var(--ink);background:white;
+  min-width:0;border:1px solid var(--line);border-radius:1rem;padding:1rem;
+  box-shadow:0 4px 12px #10244d08;transition:background .18s,border-color .18s;
+}
+.clubOverviewCard:hover {background:#fbfdff;border-color:var(--club-accent);text-decoration:none}
+.clubOverviewTop {display:flex;align-items:center;justify-content:space-between;color:var(--club-accent)}
+.clubOverviewTop .mark {width:46px;height:46px;border-radius:.8rem}
+.clubOverviewTop .mark svg {width:38px;height:38px}
+.clubOverviewCard h2 {margin:0;font-size:1.25rem;letter-spacing:-.025em}
+.clubOverviewCard p {margin-top:.13rem;color:var(--muted);font-size:.88rem}
+.clubOverviewNext {display:flex;align-items:center;gap:.6rem;min-height:49px;padding:.58rem .65rem;border-radius:.65rem;background:var(--club-tint);color:var(--club-accent)}
+.clubOverviewNext svg {flex:none}
+.clubOverviewNext small {display:block;font-size:.73rem;color:inherit}
+.clubOverviewNext strong,.clubOverviewNext span {display:block;font-size:.84rem;line-height:1.3}
+
+.clubLayout {display:grid;grid-template-columns:minmax(10rem,12.5rem) minmax(0,1fr);gap:clamp(.85rem,2.6vw,1.7rem);align-items:start}
+.clubRail {
+  display:grid;gap:.45rem;align-content:start;color:var(--ink);
+  border:1px solid var(--line);border-radius:1rem;background:white;padding:.65rem;
+}
+.clubRail h2 {font-size:.86rem;letter-spacing:0;color:var(--muted);padding:.28rem .45rem;margin:0}
+.clubRailItems {display:grid;gap:.25rem}
+.clubRailItems>a,.clubRailItems>button,.clubRailOverview,.clubRailAccess {
+  display:flex;align-items:center;gap:.55rem;text-align:left;width:100%;font-weight:650;
+  border:1px solid transparent;border-radius:.65rem;padding:.48rem .5rem;background:transparent;color:inherit;
+}
+.clubRailOverview {color:var(--muted);font-size:.88rem}
+.clubRailItems>a:hover,.clubRailItems>button:hover,.clubRailOverview:hover,.clubRailAccess:hover {background:#f3f7ff;text-decoration:none}
+.clubRailItems [aria-current],.clubRailItems [aria-pressed=true] {color:var(--club-accent);background:var(--club-tint);border-color:var(--club-line)}
+.clubRailAccess[aria-pressed=true] {background:var(--tint);border-color:#c2d5ff;color:#1645bd}
+.clubRailItems .mark {width:30px;height:30px;border-radius:8px;flex:none}
+.clubRailItems .mark svg {width:24px;height:24px}
+.clubRailItems span+svg,.clubRailAccess span+svg {margin-left:auto;flex:none;color:var(--muted)}
+
+.clubPageHeading {
+  display:flex;align-items:center;gap:1rem;min-width:0;
+  background:linear-gradient(110deg,var(--club-tint,#eaf2ff),white 100%);
+  border:1px solid var(--club-line,var(--line));border-radius:1.05rem;padding:clamp(.9rem,2.3vw,1.5rem);
+}
+.clubPageHeading h1,.clubPageHeading h2 {margin:0}
+.clubPageHeading p,.clubParentLink {color:var(--club-accent);font-size:.9rem}
+.clubPageHeading .mark,.clubDetailHeading .mark {width:54px;height:54px;border-radius:.9rem;flex:none}
+.clubCalendarLink {
+  margin-left:auto;display:inline-flex;align-items:center;gap:.45rem;justify-content:center;
+  white-space:nowrap;min-height:42px;padding:.5rem .75rem;border:1px solid #cdd9ed;border-radius:.65rem;
+  color:var(--ink);background:#fff;font-size:.88rem;font-weight:700;
+}
+.clubCalendarLink:hover {text-decoration:none;background:#eaf2ff;border-color:#96afe5}
+.clubActivities {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.clubActivityCard {
+  display:flex;align-items:center;gap:.7rem;padding:.8rem;border-radius:.85rem;background:white;
+  border:1px solid var(--line);text-align:left;color:var(--ink);min-width:0;
+}
+.clubActivityCard[aria-current=page],.clubActivityCard[aria-pressed=true] {border-color:var(--club-line);background:var(--club-tint)}
+.clubActivityCard:hover {text-decoration:none;border-color:var(--club-accent);background:var(--club-tint)}
+.clubActivityIcon {
+  display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:.65rem;
+  color:var(--club-accent);background:var(--club-tint);
+}
+.clubActivityName {flex:1;min-width:0}
+.clubActivityName strong,.clubActivityName small {display:block}
+.clubActivityName small {margin-top:.15rem;font-size:.82rem}
+.clubActivityCard>svg {flex:none;color:var(--muted)}
+.clubActivities.compact .clubActivityCard {padding:.48rem .62rem}
+.clubActivities.compact .clubActivityIcon {width:32px;height:32px}
+
+.clubSchedule {display:grid;gap:.85rem}
+.clubScheduleNav {display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.clubScheduleNav h2 {font-size:1.18rem}
+.clubViewOptions {
+  display:flex;flex-wrap:wrap;gap:.23rem;align-items:center;width:fit-content;min-width:0;max-width:100%;
+  padding:.22rem;background:#e9eff9;border-radius:.72rem;
+}
+.clubViewOptions>a,.clubViewOptions>button {
+  min-height:40px;display:flex;align-items:center;justify-content:center;white-space:nowrap;
+  padding:.4rem .72rem;border:1px solid transparent;border-radius:.55rem;
+  color:#405478;background:transparent;font-size:.86rem;font-weight:650;
+}
+.clubViewOptions>[aria-current=page],.clubViewOptions>[aria-pressed=true] {
+  color:var(--club-accent,#1645bd);background:white;border-color:#d8e3f2;box-shadow:0 1px 4px #142b6411;
+}
+.clubViewOptions>a:hover,.clubViewOptions>button:hover {text-decoration:none;background:#f6f9ff}
+.clubSourceLink {display:inline-flex;align-items:center;gap:.35rem;color:#184caa;font-size:.86rem;font-weight:650}
+.clubActivityFilter {display:flex;align-items:center;gap:.45rem;font-size:.86rem;font-weight:650}
+.clubActivityFilter select {min-width:0;max-width:100%;min-height:42px}
+.clubMonthToolbar {
+  display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;
+  border-bottom:1px solid var(--line);padding:.2rem 0 .75rem;
+}
+.clubMonthToolbar h2 {display:flex;align-items:center;gap:.45rem;margin:0;font-size:1.17rem}
+.clubMonthToolbar h2 svg {color:var(--club-accent,#1645bd)}
+.clubMonthControls {display:flex;align-items:center;gap:.28rem;flex-wrap:wrap}
+.clubMonthControls button,.clubMonthControls input {display:inline-grid;place-items:center;min-height:42px;padding:.38rem .6rem;font-size:.85rem}
+.clubMonthControls input {min-width:0;max-width:100%}
+.clubScheduleEmpty {
+  display:grid;justify-items:center;gap:.55rem;padding:clamp(1rem,4vw,2rem);text-align:center;
+  border:1px dashed #c8d5e9;background:#f7faff;color:var(--muted);border-radius:.85rem;
+}
+.clubScheduleEmpty svg {color:var(--club-accent,#2055d6)}
+.clubSessionList {display:grid;gap:.58rem}
+.clubSessionCard {
+  display:grid;grid-template-columns:3.3rem minmax(0,1fr) auto;gap:.85rem;align-items:center;min-width:0;
+  color:var(--ink);background:white;border:1px solid var(--line);border-radius:.92rem;padding:.72rem .8rem;
+}
+a.clubSessionCard:hover {text-decoration:none;border-color:var(--club-accent,#87aaf5);background:#fcfdff}
+.clubSessionDate {
+  display:grid;justify-items:center;gap:.05rem;border-radius:.6rem;padding:.31rem .2rem;
+  font-size:.73rem;color:var(--club-accent,#165940);background:var(--club-tint,#eaf4ed);
+}
+.clubSessionDate strong {font-size:1.36rem;line-height:1.05}
+.clubSessionContent {display:grid;gap:.18rem;min-width:0}
+.clubSessionActivity {font-size:.73rem;color:var(--club-accent,#1645bd);font-weight:650}
+.clubSessionTitle {font-weight:750;line-height:1.3}
+.clubSessionPresenter,.clubSessionMeta span,.clubCardLink,.clubSessionActions button {
+  display:inline-flex;align-items:center;gap:.35rem;
+}
+.clubSessionPresenter {color:#293e65;font-size:.89rem;font-weight:650}
+.clubSessionMeta {display:flex;flex-wrap:wrap;gap:.24rem .75rem;color:var(--muted);font-size:.81rem}
+.clubSessionPresenter svg,.clubSessionMeta svg {flex:none}
+.clubSessionActions {display:flex;align-items:center;justify-content:flex-end;gap:.4rem;flex-wrap:wrap}
+.clubSessionActions button,.clubSessionActions .button {min-height:40px;font-size:.83rem;padding:.35rem .62rem}
+.clubSessionActions .clubDelete {color:#9c3030}
+.clubCardLink {white-space:nowrap;font-size:.83rem;font-weight:700;color:#184caa}
+.clubSessionBadge {background:#eef2f9;color:#354b6a;border-radius:1.4rem;padding:.17rem .46rem;font-size:.76rem;font-weight:700}
+.clubSessionBadge.cancelled {color:#97253b;background:#ffedf0}
+.clubSessionBadge.rescheduled {color:#844710;background:#fff1d6}
+
+.clubDetail {max-width:880px;margin:auto}
+.clubDetail .clubSessionBack {display:inline-flex;align-items:center;gap:.4rem;margin-bottom:1rem;font-weight:650;text-decoration:none}
+.clubDetailHeading {display:flex;gap:.8rem;flex-wrap:wrap;align-items:flex-start}
+.clubDetailHeading>div {flex:1;min-width:min(12rem,100%)}
+.clubDetailHeading>div>span {color:var(--club-accent);font-size:.84rem;font-weight:650}
+.clubDetailHeading h1 {margin:.3rem 0 1rem}
+.clubDetail .clubCalendarLink {text-decoration:none}
+.clubManage .staffHero {background:linear-gradient(114deg,#10254c,#1746a3)}
+.clubManageHeading h2 {font-size:1.5rem}
+.clubManage .staffWorkspace>.heading {margin-bottom:.55rem}
+.clubManage .staffWorkspace>.heading h2 {margin:0}
+.clubManage .staffWorkspace>.clubViewOptions {margin:.75rem 0}
+.clubManage .staffWorkspace>.form {margin-top:.8rem}
+.clubManage .clubWorkspace>.panel.form {width:100%;max-width:none}
+.clubManage .clubWorkspace>.panel.form>label,.clubManage .clubWorkspace>.panel.form>button {max-width:650px}
+.clubManage .tt-workspace {margin:0}
+.oratorRoleFieldLabel {display:none}
+
+@media(max-width:920px){
+  .clubDirectoryGrid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .clubLayout {grid-template-columns:minmax(0,1fr)}
+  .clubRailItems {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .clubRailItems>a,.clubRailItems>button {justify-content:center;padding:.4rem .3rem}
+  .clubRailItems span+svg {display:none}
+  .clubRailOverview {width:max-content}
+  .clubPageHeading {gap:.65rem}
+  .clubPageHeading .mark,.clubDetailHeading .mark {width:45px;height:45px}
+}
+@media(max-width:560px){
+  .clubDirectoryHero {align-items:flex-start;flex-direction:column}
+  .clubDirectoryHero .clubCalendarLink {margin-left:0}
+  .clubRailItems {grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem}
+  .clubRailItems>a,.clubRailItems>button {flex-direction:column;gap:.18rem;text-align:center;min-height:48px;padding:.25rem .12rem;font-size:.8rem}
+  .clubRailItems .mark {width:24px;height:24px}
+  .clubRailItems .mark svg {width:21px;height:21px}
+  .clubRailOverview {padding:.25rem .45rem}
+  .clubWorkspace {gap:.8rem}
+  .tt-workspace .clubViewOptions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .tt-workspace .clubViewOptions>a,.tt-workspace .clubViewOptions>button {white-space:normal;text-align:center;padding:.3rem .2rem;font-size:.8rem}
+  .clubPageHeading {display:grid;grid-template-columns:auto minmax(0,1fr)}
+  .clubPageHeading .clubCalendarLink {grid-column:2;justify-self:start;margin-left:0}
+  .clubMonthToolbar {align-items:flex-start}
+  .clubSessionCard {grid-template-columns:2.7rem minmax(0,1fr);gap:.48rem .65rem}
+  .clubSessionActions:not(:empty) {grid-column:2;justify-content:flex-start}
+  .clubCardLink {font-size:.8rem}
+  .clubActivities:not(.compact) {grid-template-columns:minmax(0,1fr)}
+  .clubActivities.compact .clubActivityName {font-size:.86rem}
+  .clubActivities.compact .clubActivityCard>svg {display:none}
+  .clubOverviewCard {padding:.67rem}
+  .clubOverviewNext {align-items:flex-start;min-height:0}
+  .clubOverviewNext>svg {display:none}
+  .clubManage .oratorsTable {display:block;min-width:0;width:100%}
+  .clubManage .oratorsTable thead {display:none}
+  .clubManage .oratorsTable tbody {display:grid;gap:.55rem}
+  .clubManage .oratorsTable tr {display:grid;grid-template-columns:minmax(0,1fr);gap:.14rem;padding:.48rem;border:1px solid var(--line);border-radius:.65rem}
+  .clubManage .oratorsTable td {padding:.17rem;border:0}
+  .clubManage .oratorsTable td:first-child {display:none}
+  .oratorRoleFieldLabel {display:block;font-size:.77rem;color:var(--muted);margin-bottom:.18rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .clubOverviewCard {transition:none}
+}
