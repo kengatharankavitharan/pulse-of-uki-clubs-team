@@ -1,0 +1,98 @@
+.noelLogo {position:relative;display:inline-block;flex:none}
+.noelHat {position:absolute;width:87%;left:-21%;top:-34%;transform:rotate(-12deg);filter:drop-shadow(0 1px 1px #0e24494d)}
+.noelGlimmer {position:absolute;width:10px;height:12px;right:-3px;top:-5px;background:#ffbe30;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.noelGarland,.noelSnow,.noelScene,.noelHat,.noelGlimmer {pointer-events:none;user-select:none}
+.noelGarland {position:absolute;inset:100% 3% auto;display:flex;height:16px;z-index:0}
+.noelGarland span {position:relative;flex:1;height:11px;margin-top:-4px;border-bottom:1.5px solid #17635099;border-radius:0 0 50% 50%}
+.noelGarland i {
+  position:absolute;top:67%;left:11%;width:6px;height:9px;transform:rotate(16deg);background:currentColor;
+  border-radius:45% 45% 55% 55%;color:#ed4052;box-shadow:0 1px 7px currentColor,inset 1px 1px 2px #ffffffc9
+}
+.noelGarland i:before {content:'';position:absolute;top:-2px;left:1px;width:4px;height:3px;border-radius:1px;background:#305756}
+.noelGarland i:nth-child(2) {left:36%;top:99%;color:#ecaa18;transform:rotate(7deg)}
+.noelGarland i:nth-child(3) {left:61%;top:99%;color:#00ad7a;transform:rotate(-7deg)}
+.noelGarland i:nth-child(4) {left:86%;color:#ecaa18;transform:rotate(-16deg)}
+#root>header:has(.noelGarland) + main {padding-top:41px}
+#root>header:has(.noelGarland) + main.accessPage {padding-top:36px}
+.noelSnow {position:fixed;inset:0;z-index:6;overflow:hidden;contain:strict}
+.noelSnow i {
+  position:absolute;top:-12px;aspect-ratio:1;border-radius:50%;background:#fff;
+  box-shadow:0 0 2px 1px #82b2e366;animation:noelFall linear infinite
+}
+.noelSnow i:nth-child(3n) {background:#b3d8ff;filter:blur(.5px)}
+.noelSnow i:nth-child(4n) {box-shadow:0 0 5px 1px #fff;filter:blur(1px)}
+@keyframes noelFall {
+  0% {transform:translate(0,0)}
+  32% {transform:translate(var(--drift),33vh)}
+  68% {transform:translate(calc(var(--drift) * -.6),69vh)}
+  100% {transform:translate(var(--drift),calc(100vh + 22px))}
+}
+.noelBanner {
+  position:relative;isolation:isolate;overflow:hidden;border-radius:24px;margin:0 0 18px;display:flex;
+  align-items:center;min-height:clamp(154px,15vw,204px);padding:26px 3.5%;color:white;
+  background:radial-gradient(ellipse at 78% 82%,#41879d 0%,transparent 48%),
+    linear-gradient(112deg,#051e36,#074855 52%,#0b4063 79%,#082651);
+  box-shadow:0 8px 22px #07285d12
+}
+.noelBanner:before {
+  content:'';position:absolute;inset:0;z-index:-2;
+  background:radial-gradient(circle at 27% 24%,#ffecaa 1px,transparent 1.6px) 0 0 / 119px 83px,
+    radial-gradient(circle at 72% 62%,#fff 1px,transparent 1.5px) 0 0 / 67px 51px;
+  opacity:.62;mask-image:linear-gradient(90deg,#0003,black 75%)
+}
+.noelCopy {max-width:50%}
+.noelCopy>span {display:block;margin-bottom:7px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#a2f5e3}
+.noelBanner h2 {margin:0 0 8px;font:normal clamp(31px,3.15vw,44px)/1.1 Georgia,serif;letter-spacing:-.036em;color:#fff;text-wrap:balance}
+.noelBanner em {color:#ffdf92;white-space:nowrap}
+.noelBanner p {margin:0;color:#e2f6ff;font-size:clamp(14px,1.2vw,16px);line-height:1.55;text-wrap:balance}
+.noelScene {position:absolute;right:0;bottom:-1px;z-index:-1;width:52%;mask-image:linear-gradient(90deg,transparent,#000 18%)}
+.noelFlight {transform:translate(154px,26px) scale(.61);filter:drop-shadow(1px 2px 1px #10214955)}
+.noelTree {width:18px;height:21px;flex:none;vertical-align:middle}
+.calendarDay[data-christmas],.grid.mini button[data-christmas] {background:linear-gradient(125deg,#fff9e5,#ffedac);color:#71480b;box-shadow:inset 0 0 0 1px #e5ad3f}
+.calendarDay[data-christmas][aria-pressed=true],.grid.mini button[data-christmas].today {box-shadow:inset 0 0 0 2px #c58814}
+.calendarDay[data-christmas]:focus-visible,.grid.mini button[data-christmas]:focus-visible {outline:2px solid #2055d6;outline-offset:-3px}
+.calendarDay[data-christmas] .calendarDayTop time {background:#845010;color:white}
+.grid.mini .noelTree {position:absolute;right:5%;top:4px;width:11px;height:14px}
+.noelNote {display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff5d5;color:#72430d;font-size:14px;padding:10px 12px;border:1px solid #f6d98c;border-radius:12px}
+.noelNote span {margin-left:auto;font-size:12px;font-weight:600}
+.calendarBody>.noelNote {margin:12px 16px 0}
+@media(prefers-reduced-motion:no-preference) {
+  .noelFlight {animation:noelFly 12s linear both}
+  @keyframes noelFly {
+    0% {transform:translate(550px,34px) scale(.45) rotate(-6deg)}
+    28% {transform:translate(360px,10px) scale(.55) rotate(4deg)}
+    54% {transform:translate(180px,30px) scale(.63) rotate(-2deg)}
+    82% {transform:translate(-10px,7px) scale(.68) rotate(5deg)}
+    100% {transform:translate(-182px,38px) scale(.71) rotate(-3deg)}
+  }
+  .noelGlimmer,.noelSpark,.noelGarland i {animation:noelTwinkle 2.6s ease-in-out alternate infinite}
+  .noelSpark:nth-child(odd),.noelGarland i:nth-child(2n) {animation-delay:-1.6s}
+  .noelGarland span:nth-child(2n) i:nth-child(odd) {animation-delay:-2.2s}
+  @keyframes noelTwinkle {from{opacity:.64}to{opacity:1;filter:brightness(1.16)}}
+}
+@media(max-width:960px) {
+  .noelGarland span:nth-child(n+8) {display:none}
+  .grid.mini .noelTree {width:9px;height:11px;top:2px;right:1px}
+}
+@media(max-width:760px) {
+  .noelGarland {left:7%;right:7%}
+  .noelGarland span:nth-child(n+6),.noelSnow i:nth-child(n+23) {display:none}
+  .noelGarland i {height:7px;width:5px}
+  .noelBanner {min-height:0;padding:22px 20px calc(34% + 8px);text-align:center;border-radius:20px;margin-bottom:14px}
+  .noelCopy {max-width:100%;margin:auto}
+  .noelBanner h2 {font-size:clamp(28px,5.8vw,35px)}
+  .noelScene {width:100%;mask-image:none}
+  .noelBanner p {font-size:14px}
+}
+@media(max-width:650px) {
+  .calendarDay[data-christmas] .noelTree {width:12px;height:15px}
+  .calendarDay[data-christmas] .calendarDayCount {display:none}
+}
+@media(max-width:430px) {
+  .noelGarland span:nth-child(n+5) {display:none}
+  .noelGarland {left:9%;right:9%}
+}
+@media(prefers-reduced-motion:reduce),print {
+  .noelSnow {display:none}
+  .noelSnow i {animation:none}
+}

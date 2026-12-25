@@ -3,6 +3,7 @@ import {CalendarDays, LayoutGrid, List, SlidersHorizontal} from 'lucide-react'
 import {clubs, dateLabel, hour, shift, today} from './data'
 import {calendarLink, MonthToolbar, ScheduleEmpty, SessionCard} from './ClubSchedule'
 import './calendar.css'
+import {ChristmasNote, TreeIcon} from './Christmas'
 
 const weekdays = [
   ['Mon','Monday'], ['Tue','Tuesday'], ['Wed','Wednesday'], ['Thu','Thursday'],
@@ -52,7 +53,7 @@ export function calendarReturnLink(params) {
   )
 }
 
-function MonthGrid({day, days, currentDay, groups, activityOf, labelOf, onSelect, onPointerSelect}) {
+function MonthGrid({christmas, day, days, currentDay, groups, activityOf, labelOf, onSelect, onPointerSelect}) {
   const element = useRef(null)
   const moveFocus = useRef(false)
 
@@ -78,13 +79,14 @@ function MonthGrid({day, days, currentDay, groups, activityOf, labelOf, onSelect
     {days.map(date=>{
       const items=groups.get(date)||[]
       const outside=monthOf(date)!==monthOf(day)
-      return <button type="button" key={date} data-day={date} data-outside={outside || undefined}
+      return <button type="button" key={date} data-day={date} data-christmas={date===christmas || undefined} data-outside={outside || undefined}
         data-today={date===currentDay || undefined} aria-current={date===currentDay?'date':undefined} aria-pressed={date===day} tabIndex={date===day?0:-1}
-        aria-label={dateLabel(date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+sessionCount(items.length)}
+        aria-label={dateLabel(date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+sessionCount(items.length)+(date===christmas?' · Christmas Day':'')}
         onKeyDown={event=>keyDown(event,date)} onClick={event=>{onSelect(date); if(event.detail>0) onPointerSelect()}}
         className="calendarDay">
         <span className="calendarDayTop">
           <time dateTime={date}>{Number(date.slice(-2))}</time>
+          {date===christmas && <TreeIcon/>}
           {!!items.length && <span className="calendarDayCount" aria-hidden="true">{items.length}</span>}
         </span>
         <span className="calendarDaySessions" aria-hidden="true">
@@ -129,7 +131,7 @@ function CalendarSession({session, activity, title, href, dayPanel}) {
   </div>
 }
 
-export default function CampusCalendar({sessions, activities, params, titleOf, isRePresentation}) {
+export default function CampusCalendar({christmas, sessions, activities, params, titleOf, isRePresentation}) {
   const currentDay = today()
   const selectedDay = calendarDate(params.get('date')) || currentDay
   const month = monthOf(selectedDay)
@@ -186,8 +188,9 @@ export default function CampusCalendar({sessions, activities, params, titleOf, i
         <MonthToolbar month={month} onChange={changeMonth} onToday={()=>change({day:currentDay})}/>
         <span className="calendarMonthCount" role="status">{sessionCount(monthCount)} this month</span>
       </div>
+      {view==='agenda' && christmas?.startsWith(month) && <ChristmasNote/>}
       {view==='month' ? <div className="calendarMonthLayout">
-        <MonthGrid day={selectedDay} days={monthDays(selectedDay)} currentDay={currentDay} groups={days}
+        <MonthGrid christmas={christmas} day={selectedDay} days={monthDays(selectedDay)} currentDay={currentDay} groups={days}
           activityOf={activityOf} labelOf={labelOf} onSelect={day=>change({day})}
           onPointerSelect={()=>{
             if (window.matchMedia('(max-width: 860px)').matches) {
@@ -199,6 +202,7 @@ export default function CampusCalendar({sessions, activities, params, titleOf, i
             <div><h2>{dateLabel(selectedDay,{weekday:'long',day:'numeric',month:'short'})}</h2>
               <p role="status">{sessionCount(selectedSessions.length)}</p></div>
           </div>
+          {selectedDay===christmas && <ChristmasNote/>}
           {selectedSessions.length ? <div className="clubSessionList">{selectedSessions.map(session=>sessionCard(session,true))}</div>
             : <ScheduleEmpty title="No sessions on this day." action={nextAction} onAction={jump}/>}
         </aside>
@@ -218,15 +222,16 @@ export default function CampusCalendar({sessions, activities, params, titleOf, i
   </div>
 }
 
-export function MiniCalendar({day, sessions}) {
+export function MiniCalendar({day, sessions, christmas}) {
   const groups = groupByDay(sessions)
   return <div className="grid mini">
     {weekdays.map(([short])=><small key={short}>{short.slice(0,2)}</small>)}
     {monthDays(day).map(date=><button type="button" key={date}
-      aria-label={date+' · '+sessionCount(groups.get(date)?.length||0)}
+      data-christmas={date===christmas || undefined}
+      aria-label={date+' · '+sessionCount(groups.get(date)?.length||0)+(date===christmas?' · Christmas Day':'')}
       className={(monthOf(date)!==monthOf(day)?'muted ':'')+(date===day?'selected today':'')}
       onClick={()=>{location.hash=calendarLink('','',date,'month').slice(1)}}>
-      {Number(date.slice(-2))}<i className={groups.has(date)?'dot':''}/>
+      {date===christmas && <TreeIcon/>}{Number(date.slice(-2))}<i className={groups.has(date)?'dot':''}/>
     </button>)}
   </div>
 }

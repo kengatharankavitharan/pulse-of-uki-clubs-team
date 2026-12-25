@@ -15,6 +15,8 @@ import './style.css'
 import './campus.css'
 import {Mark} from './ClubMotion'
 import Highlights from './Highlights'
+import {christmasDate} from './christmas.mjs'
+import {ChristmasBanner, FestiveLogo, Garland, Snowfall} from './Christmas'
 function useRoute(){let [r,set]=useState(location.hash.slice(1)||'/');useEffect(()=>{let f=()=>set(location.hash.slice(1)||'/');window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f)},[]);return r}
 function OratorWord({id}) {
   const [word,setWord]=useState('')
@@ -73,10 +75,12 @@ for (const session of active) {
 }
 const directory = {nextByClub,titleOf:listingTitle}
 const weekStart=today(),weekEnd=shift(weekStart,6)
+const christmas = christmasDate(now)
 function home(){return <><div className="intro"><div><div className="eyebrow">UKI · KILINOCHCHI</div><h1>Club schedule</h1></div><span className="datestamp"><CalendarDays size={16}/>{dateLabel(today(),{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span></div>
+{christmas && <ChristmasBanner day={weekStart}/>}
 <Highlights today={weekStart} items={active} title={listingTitle} club={s=>clubName(clubOf(s))}
   activity={s=>act(s)?.name} link={eventLink} next={next}/>
-<div className="heading"><h2>Explore clubs</h2><a href="#/clubs">All clubs</a></div><ClubCards {...directory}/><div className="columns"><section><div className="heading"><h2>Next 7 days</h2><a href="#/calendar">View calendar <ChevronRight size={15}/></a></div>{agenda(active.filter(s=>s.day>=weekStart&&s.day<=weekEnd))}</section><section className="calpanel"><div className="heading"><h3>{dateLabel(today(),{month:'long',year:'numeric'})}</h3><a href="#/calendar" aria-label="Open calendar"><CalendarDays size={19}/></a></div><MiniCalendar day={weekStart} sessions={active}/></section></div></>}
+<div className="heading"><h2>Explore clubs</h2><a href="#/clubs">All clubs</a></div><ClubCards {...directory}/><div className="columns"><section><div className="heading"><h2>Next 7 days</h2><a href="#/calendar">View calendar <ChevronRight size={15}/></a></div>{agenda(active.filter(s=>s.day>=weekStart&&s.day<=weekEnd))}</section><section className="calpanel"><div className="heading"><h3>{dateLabel(today(),{month:'long',year:'numeric'})}</h3><a href="#/calendar" aria-label="Open calendar"><CalendarDays size={19}/></a></div><MiniCalendar christmas={christmas} day={weekStart} sessions={active}/></section></div></>}
 function clubPage() {
   const activity = page==='activity' ? acts.find(item=>item.id===id) : null
   const club = page==='club' ? id : activity?.club
@@ -89,7 +93,7 @@ function content(){
   if(loading)return <p>Loading schedule…</p>
   if(err)return <div role="alert">{err} <button onClick={reload}>Retry</button></div>
   if(!page)return home()
-  if(page==='calendar')return <CampusCalendar sessions={active} activities={acts} {...{params,isRePresentation}} titleOf={listingTitle}/>
+  if(page==='calendar')return <CampusCalendar christmas={christmas} sessions={active} activities={acts} {...{params,isRePresentation}} titleOf={listingTitle}/>
   if(page==='manage')return <Staff {...{user,acts,rows,reload}}/>
   if(page==='clubs')return <ClubsDirectory {...directory}/>
   if(page==='club'||page==='activity')return clubPage()
@@ -151,5 +155,9 @@ function content(){
   }
   return <p>Page unavailable. <a href="#/">Return home</a></p>
 }
-return <><header><div className="brandGroup"><a className="schoolLink" href="https://uki.life/" aria-label="UKI Technology School" target="_blank" rel="noreferrer"><img width="62" height="44" alt="UKI" src="/uki-logo.png"/></a><a className="brand" href="#/"><PulseLogo/><strong>Pulse of UKI Clubs</strong></a></div><button className="mobile" aria-expanded={menu} aria-label="Toggle menu" onClick={()=>M(!menu)}>{menu?<X/>:<Menu/>}</button><nav onClick={()=>M(false)} className={menu?'open':''}>{[['','Home',LayoutGrid],['calendar','Calendar',CalendarDays],['clubs','Clubs',Layers3]].map(([key,name,Icon])=><a className={(page===key||(key==='clubs'&&['activity','club'].includes(page)))?'active':''} key={key} href={'#/'+key}><Icon size={16}/>{name}</a>)}</nav><a className="staff" aria-label={user?'Manage':'Staff sign in'} href="#/manage"><LockKeyhole size={15}/><span>{user?'Manage':'Staff sign in'}</span></a></header><main key={path} className={page==="manage" && !user ? "accessPage" : ""}>{clubFeedError&&<p role="status" className="notice">A club schedule could not refresh. Retrying automatically.</p>}{content()}</main><footer><strong>Pulse of UKI Clubs</strong>{!db&&<span>Demo schedule</span>}</footer></>}
+return <>
+{christmas && page!=='manage' && <Snowfall/>}
+<header>
+{christmas && <Garland/>}
+<div className="brandGroup"><a className="schoolLink" href="https://uki.life/" aria-label="UKI Technology School" target="_blank" rel="noreferrer"><img width="62" height="44" alt="UKI" src="/uki-logo.png"/></a><a className="brand" href="#/">{christmas ? <FestiveLogo><PulseLogo/></FestiveLogo> : <PulseLogo/>}<strong>Pulse of UKI Clubs</strong></a></div><button className="mobile" aria-expanded={menu} aria-label="Toggle menu" onClick={()=>M(!menu)}>{menu?<X/>:<Menu/>}</button><nav onClick={()=>M(false)} className={menu?'open':''}>{[['','Home',LayoutGrid],['calendar','Calendar',CalendarDays],['clubs','Clubs',Layers3]].map(([key,name,Icon])=><a className={(page===key||(key==='clubs'&&['activity','club'].includes(page)))?'active':''} key={key} href={'#/'+key}><Icon size={16}/>{name}</a>)}</nav><a className="staff" aria-label={user?'Manage':'Staff sign in'} href="#/manage"><LockKeyhole size={15}/><span>{user?'Manage':'Staff sign in'}</span></a></header><main key={path} className={page==="manage" && !user ? "accessPage" : ""}>{clubFeedError&&<p role="status" className="notice">A club schedule could not refresh. Retrying automatically.</p>}{content()}</main><footer><strong>Pulse of UKI Clubs</strong>{!db&&<span>Demo schedule</span>}</footer></>}
 createRoot(document.getElementById('root')).render(<App/>)
