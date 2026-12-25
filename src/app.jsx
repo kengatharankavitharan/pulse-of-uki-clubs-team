@@ -108,6 +108,7 @@ function content(){
       const contextView=params.get('view')
       const contextMonth=params.get('month')
       const backQuery=new URLSearchParams()
+      if (contextView==='report') backQuery.set('view','reports')
       if (contextView==='reports' || contextView==='rp') backQuery.set('view',contextView)
       if (validMonth(contextMonth)) backQuery.set('month',contextMonth)
       if (ended && !backQuery.has('view')) {
