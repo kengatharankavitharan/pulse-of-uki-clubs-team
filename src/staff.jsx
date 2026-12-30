@@ -1,9 +1,13 @@
 import React, {useEffect, useState} from 'react'
-import {FileSpreadsheet, KeyRound, LogOut, Eye, EyeOff, ArrowRight, ChevronLeft} from 'lucide-react'
+import {CalendarDays, KeyRound, LogOut, Eye, EyeOff, ArrowRight, ChevronLeft} from 'lucide-react'
 import {PulseLogo} from './Pulse'
 import Orators from './Orators'
 import WebIntro from './WebIntro'
+import TechTalk, {isTechTalk} from './TechTalk'
 import TechXActivities from './TechXActivities'
+import {ClubRail} from './ClubPages'
+import {calendarLink} from './ClubSchedule'
+import {Mark} from './ClubMotion'
 import {ClubSheet} from './ClubSheet'
 import {db, clubs} from './data'
 
@@ -136,7 +140,7 @@ function Dashboard({user, acts, rows, reload}) {
   const [access, setAccess] = useState(null)
   const [clubId, setClub] = useState('')
   const [activityId, setActivity] = useState('')
-  const [tab, setTab] = useState('sheet')
+  const [showAccess,setShowAccess] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -172,35 +176,50 @@ function Dashboard({user, acts, rows, reload}) {
   const oratorsActivity = activities.find(row=>row.name==='Orators')
   const oratorsSessions = rows.filter(row=>oratorsActivity && row.activity===oratorsActivity.id)
   const webIntro = club?.[0] === 'tech' && activity?.name==='Web Intro'
-  const existingFeed = club?.[0] === 'tech' && activity?.name==='Tech Talk'
   async function ensureActivity() {
     if (activity) return activity
     const base = {name:club[1], club:club[0]}
     await checked(db.from('activities').upsert(base,{onConflict:'club,name',ignoreDuplicates:true}))
     return checked(db.from('activities').select('*').match(base).single())
   }
-  return <div className="manage">
+  function selectClub(id) {
+    if(id!==club?.[0]) setActivity('')
+    setClub(id)
+    setShowAccess(false)
+  }
+
+  return <div className="manage clubManage">
     <header className="staffHero">
       <div><small>{access?.council ? 'Student Council' : (user.user_metadata?.display_name || 'Club president')}</small><h1>Manage clubs</h1></div>
-      <button onClick={()=>run(()=>checked(db.auth.signOut()))}><LogOut size={16}/> Sign out</button>
+      <button type="button" disabled={busy} onClick={()=>run(()=>checked(db.auth.signOut()))}><LogOut size={16}/> Sign out</button>
     </header>
     {message && <p className="notice" role="status">{message}</p>}
+    {!access && !message && <p role="status">Loading your clubs…</p>}
     {access && !club && <p>Ask Student Council to grant your club access.</p>}
-    {club && <>
-      <div className="staffClubPicker">
-        {allowed.map(([id,name])=><button key={id} aria-pressed={club[0]===id} onClick={()=>{setClub(id);setActivity('');setTab('sheet')}}>{name}</button>)}
+    {club && <div className="clubLayout" data-club={club[0]}>
+      <ClubRail items={allowed} selected={club[0]} onSelect={selectClub} accessActive={showAccess}
+        onAccess={access.council?()=>setShowAccess(true):null} busy={busy}/>
+      <div className="clubWorkspace">
+        {showAccess && access.council ? <Access {...access} {...{run,refresh,busy}}/> : <>
+          <div className="clubPageHeading clubManageHeading">
+            <Mark club={club[0]}/>
+            <h2>{club[1]}</h2>
+            <a className="clubCalendarLink" href={calendarLink(club[0],activity?.id)}>
+              <CalendarDays size={18} aria-hidden="true"/> Open calendar
+            </a>
+          </div>
+          {tech && <TechXActivities options={activities} selected={activity?.id} onSelect={setActivity} compact={Boolean(activity)} busy={busy}/>}
+          {!orators && !tech && activities.length>1 && <label className="clubActivityFilter">Activity
+            <select aria-label="Activity" value={activity.id} disabled={busy} onChange={event=>setActivity(event.target.value)}>
+              {activities.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}
+            </select>
+          </label>}
+          {orators ? <Orators sessions={oratorsSessions} {...{run,reload,busy}}/>
+            : webIntro ? <WebIntro activity={activity} sessions={rows.filter(row=>row.activity===activity.id)} {...{run,reload,busy}}/>
+            : isTechTalk(activity) ? <TechTalk activity={activity} sessions={rows.filter(row=>row.activity===activity.id)} {...{run,reload,busy}}/>
+            : !tech ? <ClubSheet key={activity?.id||club[0]} activity={activity||{name:club[1]}} {...{ensureActivity,run,reload,busy}}/> : null}
+        </>}
       </div>
-      <div className="staffActions">
-        <button aria-pressed={tab==='sheet'} onClick={()=>setTab('sheet')}><FileSpreadsheet size={18}/> {tech ? 'Tech X activities' : orators ? 'Orators sessions' : 'Connect Google Sheet'}</button>
-        {access.council && <button aria-pressed={tab==='access'} onClick={()=>setTab('access')}><KeyRound size={18}/> Club Presidents</button>}
-      </div>
-      {tab==='sheet' && tech && <TechXActivities options={activities} selected={activityId} onSelect={setActivity}/>}
-      {tab!=='access' && !orators && !tech && activities.length>1 && <label className="sessionPicker">Activity<select value={activity.id} onChange={event=>setActivity(event.target.value)}>
-        {activities.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}
-      </select></label>}
-      {tab==='sheet' && (!tech || activity) && (orators ? <Orators sessions={oratorsSessions} {...{run,reload,busy}}/> : webIntro ? <WebIntro activity={activity} sessions={rows.filter(row=>row.activity===activity.id)} {...{run,reload,busy}}/> : existingFeed ? <section className="panel"><h2>Google Sheet connected</h2><p>{activity.name} updates automatically from its existing schedule.</p></section>
-        : <ClubSheet key={activity?.id||club[0]} activity={activity||{name:club[1]}} {...{ensureActivity,run,reload,busy}}/>)}
-      {tab==='access' && access.council && <Access {...access} {...{run,refresh,busy}}/>}
-    </>}
+    </div>}
   </div>
 }

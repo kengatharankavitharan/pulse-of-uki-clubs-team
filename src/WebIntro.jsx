@@ -1,8 +1,9 @@
 import React, {useState} from 'react'
 import {CalendarPlus, Trash2} from 'lucide-react'
-import {db, dateLabel, hour, today} from './data'
+import {db, today} from './data'
 import {sessionEnd} from './visibility.mjs'
-import WebIntroReports, {reportDateOptions} from './WebIntroReports'
+import WebIntroReports from './WebIntroReports'
+import {ScheduleEmpty, SessionCard} from './ClubSchedule'
 
 function numberOf(session) {
   return Number(session?.external_id?.match(/^web-intro-(\d+)$/)?.[1] || 0)
@@ -51,7 +52,7 @@ export default function WebIntro({activity, sessions, run, reload, busy}) {
 
   return <section className="panel staffWorkspace">
     <div className="heading"><h2>Web Intro sessions</h2>
-      {!editing && view==='sessions' && <button className="primary" onClick={()=>setEditing('new')}><CalendarPlus size={17}/> Add to calendar</button>}
+      {!editing && view==='sessions' && <button className="primary" onClick={()=>setEditing('new')}><CalendarPlus size={17}/> New session</button>}
     </div>
     {editing ? <form className="form" key={editing} onSubmit={save}>
       <label>Session number<input name="number" type="number" min="1" max="999999" defaultValue={numberOf(current)||nextNumber} required/></label>
@@ -67,21 +68,20 @@ export default function WebIntro({activity, sessions, run, reload, busy}) {
       <button disabled={busy}>{current?'Save changes':'Publish to calendar'}</button>
       <button className="button" type="button" disabled={busy} onClick={()=>setEditing(null)}>Back to sessions</button>
     </form> : <>
-      <div className="staffActions oratorViews" aria-label="Web Intro session views">
+      <div className="clubViewOptions" role="group" aria-label="Web Intro session views">
         <button aria-pressed={view==='sessions'} onClick={()=>setView('sessions')}>Sessions</button>
         <button aria-pressed={view==='reports'} onClick={()=>setView('reports')}>Session Reports</button>
       </div>
       {view==='reports'
         ? <WebIntroReports sessions={sessions} now={now} onDelete={remove} busy={busy}/>
-        : displayed.length ? <ul className="accessList">
-        {displayed.map(session=><li key={session.id}>
-          <div><strong>{session.title}</strong><small>{dateLabel(session.day,reportDateOptions)} · {hour(session.start)}{session.presenter&&' · '+session.presenter}{session.status==='cancelled'&&' · Cancelled'}</small></div>
-          <div className="oratorRowActions">
-            <button onClick={()=>setEditing(session.id)}>Edit session</button>
-            <button disabled={busy} onClick={()=>remove(session)}><Trash2 size={16}/> Delete</button>
-          </div>
-        </li>)}
-      </ul>:<p>No upcoming or ongoing Web Intro sessions.</p>}
+        : displayed.length ? <div className="clubSessionList">
+          {displayed.map(session=><SessionCard key={session.id} session={session}
+            badge={session.status==='cancelled'?'Cancelled':session.status==='rescheduled'?'Rescheduled':null}
+            actions={<>
+              <button type="button" disabled={busy} onClick={()=>setEditing(session.id)}>Edit session</button>
+              <button type="button" className="clubDelete" disabled={busy} onClick={()=>remove(session)}><Trash2 size={16}/> Delete</button>
+            </>}/>)}
+        </div> : <ScheduleEmpty title="No upcoming or ongoing Web Intro sessions."/>}
     </>}
   </section>
 }
